@@ -1,0 +1,28 @@
+#ifndef BTKM_TUSB_CONFIG_H
+#define BTKM_TUSB_CONFIG_H
+
+#define CFG_TUSB_OS OPT_OS_PICO
+
+#define CFG_TUD_ENABLED 1
+#define CFG_TUH_ENABLED 1
+#define CFG_TUH_RPI_PIO_USB 1
+
+#ifndef CFG_TUSB_MEM_SECTION
+#define CFG_TUSB_MEM_SECTION
+#endif
+
+#ifndef CFG_TUSB_MEM_ALIGN
+#define CFG_TUSB_MEM_ALIGN __attribute__((aligned(4)))
+#endif
+
+#define CFG_TUD_ENDPOINT0_SIZE 64
+#define CFG_TUD_HID 3
+
+#define CFG_TUH_ENUMERATION_BUFSIZE 512
+#define CFG_TUH_HUB 0
+#define CFG_TUH_DEVICE_MAX 2
+#define CFG_TUH_HID 6
+#define CFG_TUH_HID_EPIN_BUFSIZE 64
+#define CFG_TUH_HID_EPOUT_BUFSIZE 64
+
+#endif

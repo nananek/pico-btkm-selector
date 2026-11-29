@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/work/hardware/pico_btkm_selector/pico_btkm_selector.kicad_sch")
-    (date "2026-11-29T14:26:36+0000")
+    (date "2026-11-29T18:03:27+0000")
     (tool "Eeschema 9.0.9")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -176,9 +176,9 @@
       (tstamps "29de6293-d876-4cf1-86b4-99bba7d48993"))
     (comp (ref "F1")
       (value "0.5A")
-      (footprint "Fuse:Fuse_Bourns_MF-RHT050")
+      (footprint "PicoBTKM:Fuse_Bourns_MF-R050")
       (fields
-        (field (name "Footprint") "Fuse:Fuse_Bourns_MF-RHT050")
+        (field (name "Footprint") "PicoBTKM:Fuse_Bourns_MF-R050")
         (field (name "Datasheet"))
         (field (name "Description")))
       (libsource (lib "Device") (part "Fuse") (description "Fuse"))
@@ -190,9 +190,9 @@
       (tstamps "98bd53d5-2800-42f6-92e8-dd3a2186eb7b"))
     (comp (ref "F2")
       (value "0.5A")
-      (footprint "Fuse:Fuse_Bourns_MF-RHT050")
+      (footprint "PicoBTKM:Fuse_Bourns_MF-R050")
       (fields
-        (field (name "Footprint") "Fuse:Fuse_Bourns_MF-RHT050")
+        (field (name "Footprint") "PicoBTKM:Fuse_Bourns_MF-R050")
         (field (name "Datasheet"))
         (field (name "Description")))
       (libsource (lib "Device") (part "Fuse") (description "Fuse"))

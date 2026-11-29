@@ -3513,7 +3513,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Fuse:Fuse_Bourns_MF-RHT050"
+		(property "Footprint" "PicoBTKM:Fuse_Bourns_MF-R050"
 			(at 62.992 74.93 90)
 			(effects
 				(font
@@ -3565,7 +3565,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Fuse:Fuse_Bourns_MF-RHT050"
+		(property "Footprint" "PicoBTKM:Fuse_Bourns_MF-R050"
 			(at 83.312 74.93 90)
 			(effects
 				(font

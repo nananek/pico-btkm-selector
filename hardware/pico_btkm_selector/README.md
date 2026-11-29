@@ -8,6 +8,7 @@ Pico WH をソケットに載せ、下流 USB-A 2 ポートと BLE 4 スロッ�
 
 - 回路図、PCB、配線、GND ベタ、アンテナ keep-out を実装済み。
 - ERC は 0 error、DRC は 0 violation / 0 unconnected、schematic parity は 0。
+- `make check` は全部品の基準記号と向きマークの検査も行う。
 - 実機での動作確認はまだない。発注前に部品の実寸とコネクタの向きを確認する。
 - JLCPCB 用の Gerber とドリルを `gerbers/` と
   `pico_btkm_selector-gerbers.zip` に出力済み。
@@ -33,13 +34,24 @@ Pico WH をソケットに載せ、下流 USB-A 2 ポートと BLE 4 スロッ�
 | `qr_repo.json` | 裏面 QR の行列。URL とモジュール寸法 |
 | `qr-preview.png` / `qr-preview-back.png` | QR の読み取り確認用プレビュー |
 | `requirements.txt` / `requirements-qr.txt` | 回路図生成と QR 生成の依存バージョン |
+| `footprints/` / `fp-lib-table` | 基板ローカルのフットプリント。F1/F2 の MF-R050 |
 | `scripts/` | 回路図・PCB・配線・QR の生成スクリプト |
 | `Makefile` | 再生成と検証の入り口 |
 
 ## シルクと QR
 
+- 全部品の基準記号 (J1、R1、C1、SW1、LED1 など) を部品の近くに印刷する。
 - 手前のボタンは、左端を **USB**（上流 USB ホストへのパススルー）、残りを **BLE1〜BLE4** と表示する。
-- 基板左側に、Pico WH ソケット、抵抗、コンデンサ、ヒューズの値をまとめた小さな表を置く。
+- 基板左側に、Pico WH ソケット、抵抗、コンデンサ、ヒューズの値と、向きの注意をまとめた小さな表を置く。
+- 向き・極性がある部品はシルクで明示する。
+  - 電解コンデンサ C9〜C11: `+` マーク
+  - LED1〜4: カソード側に `K`、アノード側に `A`。基板の左側がカソード。
+  - J3 Pico WH: ピン 1 に `1`、micro-USB 側に `mUSB`
+  - J4 UART: ピン 1 に `1`（四角パッド）
+  - SW6: ピン 1 は四角パッド
+  - USB-A J1/J2: 開口を基板の奥辺 (上辺) に向ける
+- F1/F2 のリセッタブルヒューズは無極性で、向きはない。BOM の MF-R050 に
+  合わせて 5.1 mm インラインのフットプリントを使う。
 - 裏面にはリポジトリの QR コードを置く。読み取ると
   `https://github.com/nananek/pico-btkm-selector` が開く。
 - QR は B.SilkS の白シルクで、暗いモジュールを緑のソルダレジストのまま残す。
@@ -127,8 +139,10 @@ courtyard の重なり、基板外、基板サイズ、USB-A の向きとツラ�
   `make placement` が J1/J2 の角度 180 度と前面の y=0 を検査する。
   発注前に Molex 67643-3911 が 4 ピン、右アングル、スルーホールであることを
   確認する。
-- F1/F2 は `Fuse:Fuse_Bourns_MF-RHT050` を置いている。BOM の候補は
-  Bourns MF-R050 である。リードピッチ 5.1 mm と本体寸法を実部品で確認する。
+- F1/F2 は `footprints/PicoBTKM.pretty/Fuse_Bourns_MF-R050.kicad_mod` を使う。
+  BOM の Bourns MF-R050 は 5.1 mm インラインのリードなので、KiCad 標準の
+  `Fuse_Bourns_MF-RHT050`（リードが 1.2 mm ずれる）は使わない。
+  リセッタブルヒューズは無極性で、向きはない。本体寸法は実部品で確認する。
 - SW6 は `Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q` を
   置いている。BOM の候補は SS-12SDP2 である。ノブの向きと取り付け穴を
   実部品で確認する。

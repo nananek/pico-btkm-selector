@@ -3,7 +3,7 @@ BOARD := pico_btkm_selector.kicad_pcb
 SCH := pico_btkm_selector.kicad_sch
 NET := pico_btkm_selector.net
 
-.PHONY: all sch pcb route placement erc drc netlist check toolchain-check qr qr-check fab-check gerbers render clean
+.PHONY: all sch pcb route placement silk-check erc drc netlist check toolchain-check qr qr-check fab-check gerbers render clean
 
 all: check gerbers
 
@@ -18,6 +18,9 @@ route: pcb
 
 placement:
 	$(KICAD) python3 scripts/check_placement.py
+
+silk-check:
+	$(KICAD) python3 scripts/check_silk.py
 
 netlist:
 	$(KICAD) kicad-cli sch export netlist $(SCH) -o $(NET)
@@ -39,7 +42,7 @@ qr:
 qr-check:
 	python3 scripts/check_qr.py
 
-check: toolchain-check qr-check placement drc erc
+check: toolchain-check qr-check pcb placement silk-check drc erc
 
 gerbers: route
 	mkdir -p gerbers

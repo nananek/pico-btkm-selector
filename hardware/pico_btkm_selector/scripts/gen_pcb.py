@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import design
 
 FOOTPRINT_ROOT = Path("/usr/share/kicad/footprints")
+LOCAL_FOOTPRINT_ROOT = Path(__file__).resolve().parent.parent / "footprints"
 
 
 def mm(value):
@@ -26,12 +27,15 @@ def point(x, y):
 
 def load_footprint(fpid):
     library, name = fpid.split(":", 1)
-    path = FOOTPRINT_ROOT / f"{library}.pretty"
-    footprint = pcbnew.FootprintLoad(str(path), name)
-    if footprint is None:
-        raise RuntimeError(f"footprint not found: {fpid}")
-    footprint.SetFPID(pcbnew.LIB_ID(library, name))
-    return footprint
+    for root in (LOCAL_FOOTPRINT_ROOT, FOOTPRINT_ROOT):
+        path = root / f"{library}.pretty"
+        if not path.is_dir():
+            continue
+        footprint = pcbnew.FootprintLoad(str(path), name)
+        if footprint is not None:
+            footprint.SetFPID(pcbnew.LIB_ID(library, name))
+            return footprint
+    raise RuntimeError(f"footprint not found: {fpid}")
 
 
 def add_edge(board, x1, y1, x2, y2):
@@ -45,7 +49,7 @@ def add_edge(board, x1, y1, x2, y2):
 
 
 def add_outline(board):
-    # 100 x 100 mm square with a cable relief notch on the left edge.
+    # 85 x 80 mm rectangle with a cable relief notch on the left edge.
     path = [
         (0.0, 0.0),
         (design.BOARD_WIDTH_MM, 0.0),
@@ -127,6 +131,70 @@ def add_zone(board, points, layer_set, net=None, keepout=False):
     board.Add(zone)
 
 
+# Reference designators are placed by hand so they stay close to the part and
+# out of pads and nearby silk. Values live in the front legend instead.
+REFERENCE_TEXT = {
+    "J1": (28.6, 16.7, 0.8),
+    "J2": (58.6, 16.7, 0.8),
+    "J3": (43.0, 43.5, 1.6),
+    "J4": (11.0, 5.3, 0.8),
+    "SW1": (22.0, 71.5, 0.8),
+    "SW2": (32.0, 71.5, 0.8),
+    "SW3": (42.0, 71.5, 0.8),
+    "SW4": (52.0, 71.5, 0.8),
+    "SW5": (62.0, 71.5, 0.8),
+    "SW6": (12.7, 21.5, 0.8),
+    "LED1": (32.0, 66.8, 0.8),
+    "LED2": (42.0, 66.8, 0.8),
+    "LED3": (52.0, 66.8, 0.8),
+    "LED4": (62.0, 66.8, 0.8),
+    "R1": (19.08, 28.0, 0.8),
+    "R2": (32.08, 28.0, 0.8),
+    "R3": (45.08, 28.0, 0.8),
+    "R4": (58.08, 28.0, 0.8),
+    "R5": (19.08, 32.0, 0.8),
+    "R6": (32.08, 32.0, 0.8),
+    "R7": (45.08, 32.0, 0.8),
+    "R8": (58.08, 32.0, 0.8),
+    "R9": (23.08, 59.5, 0.8),
+    "R10": (35.58, 59.5, 0.8),
+    "R11": (48.08, 59.5, 0.8),
+    "R12": (60.58, 59.5, 0.8),
+    "C1": (22.0, 77.5, 0.8),
+    "C2": (32.0, 77.5, 0.8),
+    "C3": (42.0, 77.5, 0.8),
+    "C4": (52.0, 77.5, 0.8),
+    "C5": (62.0, 77.5, 0.8),
+    "C6": (10.5, 28.5, 0.8),
+    "C7": (15.0, 24.0, 0.8),
+    "C8": (45.0, 24.0, 0.8),
+    "C9": (35.0, 13.0, 0.8),
+    "C10": (65.0, 13.0, 0.8),
+    "C11": (4.0, 34.0, 0.8),
+    "F1": (26.5, 20.5, 0.8),
+    "F2": (56.5, 20.5, 0.8),
+    "H1": (2.5, 2.5, 0.8),
+    "H2": (82.5, 2.5, 0.8),
+    "H3": (2.5, 77.5, 0.8),
+    "H4": (82.5, 77.5, 0.8),
+}
+
+
+def place_reference(board, ref, x, y, size):
+    footprint = board.FindFootprintByReference(ref)
+    if footprint is None:
+        raise RuntimeError(f"missing footprint for reference {ref}")
+    text = footprint.Reference()
+    text.SetVisible(True)
+    text.SetLayer(pcbnew.F_SilkS)
+    text.SetPosition(point(x, y))
+    text.SetTextSize(pcbnew.VECTOR2I_MM(size, size))
+    text.SetTextThickness(mm(0.15))
+    text.SetTextAngleDegrees(0)
+    text.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER)
+    text.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
+
+
 def main():
     root = Path(__file__).resolve().parent.parent
     output = root / "pico_btkm_selector.kicad_pcb"
@@ -161,7 +229,6 @@ def main():
         footprint.SetPosition(point(component["x"], component["y"]))
         footprint.SetOrientationDegrees(component["rot"])
         footprint.Value().SetVisible(False)
-        footprint.Reference().SetVisible(False)
         board.Add(footprint)
 
         for pad in footprint.Pads():
@@ -170,6 +237,9 @@ def main():
                 pad.SetNet(nets[net_name])
 
     board.BuildListOfNets()
+
+    for ref, (x, y, size) in REFERENCE_TEXT.items():
+        place_reference(board, ref, x, y, size)
 
     # Ground plane on the bottom. The right 15 mm strip is a copper keepout
     # around the Pico antenna.
@@ -197,19 +267,28 @@ def main():
         keepout=True,
     )
 
-    # Silkscreen labels requested by the design.
+    # Functional labels and orientation marks.
     add_text(board, "KEYBOARD", 22.0, 17.2)
     add_text(board, "MOUSE", 52.0, 17.2)
-    add_text(board, "F1 0.5A", 28.0, 20.5, size=0.9)
-    add_text(board, "F2 0.5A", 59.0, 20.5, size=0.9)
+    add_text(board, "0.5A", 30.0, 20.5, size=0.8)
+    add_text(board, "0.5A", 60.0, 20.5, size=0.8)
     add_text(board, "UART", 11.0, 18.3, size=0.9)
     add_text(board, "SEQ", 2.5, 25.3, size=0.8)
     add_text(board, "MULTI", 2.5, 26.4, size=0.8)
     add_text(board, "USB HOST", 7.0, 46.0, size=0.9, rotation=90)
+    # Pin 1 and the Pico USB end. J4 and SW6 already have a square pin-1 pad.
+    add_text(board, "1", 16.2, 54.1, size=0.8)
+    add_text(board, "1", 8.8, 6.8, size=0.8)
+    add_text(board, "mUSB", 15.2, 46.0, size=0.8, rotation=90)
+    add_text(board, "PICO WH", 43.0, 48.5, size=1.4)
+
+    # LED polarity: pin 1 (square pad) is the cathode on the left.
+    for x in [32.0, 42.0, 52.0, 62.0]:
+        add_text(board, "K", x - 3.2, 64.0, size=0.8)
+        add_text(board, "A", x + 3.2, 64.0, size=0.8)
 
     # Compact passive legend on the free left side of the front.
     legend = [
-        "J3 PICO WH",
         "R1-4 22R",
         "R5-8 15k",
         "R9-12 1k",
@@ -217,6 +296,10 @@ def main():
         "C9,10 10u",
         "C11 100u",
         "F1,2 0.5A",
+        "LED K=LEFT",
+        "C9-11 + MARK",
+        "F1,2 NON-POLAR",
+        "USB-A OPEN TOP",
     ]
     for index, line in enumerate(legend):
         add_text(board, line, 7.0, 59.5 + index * 1.1, size=0.8)
@@ -224,32 +307,12 @@ def main():
     add_text(board, "USB", 22.0, 75.5, size=0.8)
     for index, x in enumerate([32.0, 42.0, 52.0, 62.0], start=1):
         add_text(board, f"BLE{index}", x, 75.5, size=0.8)
-    for index, x in enumerate([32.0, 42.0, 52.0, 62.0], start=1):
-        add_text(board, f"LED{index}", x, 66.8, size=0.8)
     add_text(board, "ANTENNA KEEP OUT", 77.0, 72.0, size=0.8)
 
-    # Back side: repository QR and a compact assembly legend.
+    # Back side: repository QR and title.
     add_qr(board, root)
     add_text(board, "github.com/nananek/pico-btkm-selector", 69.0, 15.5,
              size=0.8, layer=pcbnew.B_SilkS, mirrored=True)
-    back_legend = [
-        "J1,J2 USB-A",
-        "J3 PICO WH",
-        "J4 UART",
-        "SW1 USB PASS",
-        "SW2-5 BLE1-4",
-        "LED1-4 STATUS",
-        "R1-4 22R",
-        "R5-8 15k",
-        "R9-12 1k",
-        "C1-8 100n",
-        "C9,10 10u",
-        "C11 100u",
-        "F1,2 0.5A",
-    ]
-    for index, line in enumerate(back_legend):
-        add_text(board, line, 9.0, 33.0 + index * 1.2, size=0.8,
-                 layer=pcbnew.B_SilkS, mirrored=True)
     add_text(board, "Pico BTKM Selector v1", 42.0, 79.0, size=0.8,
              layer=pcbnew.B_SilkS, mirrored=True)
 

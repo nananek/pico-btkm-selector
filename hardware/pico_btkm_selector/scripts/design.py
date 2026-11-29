@@ -1,7 +1,7 @@
 """Single source of truth for the Pico BTKM Selector board.
 
 Coordinates are millimetres in KiCad PCB space: x grows right, y grows down.
-The board outline is (0, 0) to (100, 100).
+The board outline is (0, 0) to (85, 80).
 """
 
 BOARD_WIDTH_MM = 85.0
@@ -147,7 +147,9 @@ COMPONENTS = [
     {
         "ref": "F1",
         "symbol": "Device:Fuse",
-        "footprint": "Fuse:Fuse_Bourns_MF-RHT050",
+        # MF-R050 has inline 5.1 mm leads. The KiCad MF-RHT050 footprint
+        # uses staggered leads and does not fit this BOM part.
+        "footprint": "PicoBTKM:Fuse_Bourns_MF-R050",
         "value": "0.5A",
         "x": 18.0,
         "y": 20.0,
@@ -158,7 +160,7 @@ COMPONENTS = [
     {
         "ref": "F2",
         "symbol": "Device:Fuse",
-        "footprint": "Fuse:Fuse_Bourns_MF-RHT050",
+        "footprint": "PicoBTKM:Fuse_Bourns_MF-R050",
         "value": "0.5A",
         "x": 48.0,
         "y": 20.0,

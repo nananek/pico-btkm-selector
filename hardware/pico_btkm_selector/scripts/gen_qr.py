@@ -27,7 +27,7 @@ def main() -> int:
         version=None,
         error_correction=qrcode.constants.ERROR_CORRECT_L,
         box_size=1,
-        border=2,
+        border=4,
     )
     qr.add_data(URL)
     qr.make(fit=True)
@@ -39,7 +39,7 @@ def main() -> int:
             {
                 "url": URL,
                 "rows": rows,
-                "module_mm": 0.4,
+                "module_mm": 0.35,
                 "origin_mm": [62.5, 1.5],
             },
             ensure_ascii=False,

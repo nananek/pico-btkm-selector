@@ -32,6 +32,7 @@ Pico WH をソケットに載せ、下流 USB-A 2 ポートと BLE 4 スロッ�
 | `pico_btkm_selector-gerbers.zip` | 上記の ZIP。BOM や CPL は入れない |
 | `qr_repo.json` | 裏面 QR の行列。URL とモジュール寸法 |
 | `qr-preview.png` / `qr-preview-back.png` | QR の読み取り確認用プレビュー |
+| `requirements.txt` / `requirements-qr.txt` | 回路図生成と QR 生成の依存バージョン |
 | `scripts/` | 回路図・PCB・配線・QR の生成スクリプト |
 | `Makefile` | 再生成と検証の入り口 |
 
@@ -42,9 +43,11 @@ Pico WH をソケットに載せ、下流 USB-A 2 ポートと BLE 4 スロッ�
 - 裏面にはリポジトリの QR コードを置く。読み取ると
   `https://github.com/nananek/pico-btkm-selector` が開く。
 - QR は B.SilkS の白シルクで、暗いモジュールを緑のソルダレジストのまま残す。
-  `make render` の下面画像を OpenCV で読み取り、URL が復元できることを確認している。
+  quiet zone は 4 モジュール分を確保している。
+- `make render` の下面画像を OpenCV で読み取り、URL が復元できることを確認している。
 - QR の位置と行列は `qr_repo.json` に固定している。URL を変えるときは
-  `scripts/gen_qr.py` を実行してから `make pcb` をやり直す。
+  `make qr` を実行してから `make pcb` をやり直す。`make qr-check` が
+  quiet zone、モジュール寸法、基板内配置、URL を検査する。
 
 ## 基板の仕様
 
@@ -79,6 +82,9 @@ make check
 # Gerber とドリル、ZIP（ZIP 内容も検証する）
 make gerbers
 
+# QR を URL から作り直す場合（qrcode / OpenCV が必要）
+make qr
+
 # 3D レンダー
 make render
 ```
@@ -90,6 +96,8 @@ KICAD_SYMBOL_DIR=/usr/share/kicad/symbols make sch
 ```
 
 `make sch` は `requirements.txt` の `kicad-sch-api` を `.venv` に入れる。
+`make qr` は `requirements-qr.txt` の `qrcode`、`opencv-python-headless`、`numpy` を
+`.venv-qr` に入れる。
 回路図は生成済みのものをリポジトリに置いているため、通常の PCB 再生成には
 `kicad-sch-api` は不要である。
 

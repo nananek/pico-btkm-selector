@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/work/hardware/pico_btkm_selector/pico_btkm_selector.kicad_sch")
-    (date "2026-11-29T20:13:49+0000")
+    (date "2026-11-29T21:04:16+0000")
     (tool "Eeschema 9.0.9")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -176,9 +176,9 @@
       (tstamps "3e459bfc-dbda-408c-ba99-6c5303e10c85"))
     (comp (ref "ESD1")
       (value "USBLC6-2SC6")
-      (footprint "Package_TO_SOT_SMD:SOT-23-6")
+      (footprint "PicoBTKM:SOT-23-6_Handsoldering")
       (fields
-        (field (name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
+        (field (name "Footprint") "PicoBTKM:SOT-23-6_Handsoldering")
         (field (name "Datasheet"))
         (field (name "Description")))
       (libsource (lib "Power_Protection") (part "USBLC6-2SC6") (description "Very low capacitance ESD protection diode, 2 data-line, SOT-23-6"))
@@ -190,9 +190,9 @@
       (tstamps "e7cc6384-b861-46e9-b328-06f4fac93206"))
     (comp (ref "ESD2")
       (value "USBLC6-2SC6")
-      (footprint "Package_TO_SOT_SMD:SOT-23-6")
+      (footprint "PicoBTKM:SOT-23-6_Handsoldering")
       (fields
-        (field (name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
+        (field (name "Footprint") "PicoBTKM:SOT-23-6_Handsoldering")
         (field (name "Datasheet"))
         (field (name "Description")))
       (libsource (lib "Power_Protection") (part "USBLC6-2SC6") (description "Very low capacitance ESD protection diode, 2 data-line, SOT-23-6"))
@@ -822,7 +822,7 @@
       (fields
         (field (name "Reference") "U")
         (field (name "Value") "USBLC6-2SC6")
-        (field (name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
+        (field (name "Footprint") "PicoBTKM:SOT-23-6_Handsoldering")
         (field (name "Datasheet") "https://www.st.com/resource/en/datasheet/usblc6-2.pdf")
         (field (name "Description") "Very low capacitance ESD protection diode, 2 data-line, SOT-23-6"))
       (pins

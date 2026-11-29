@@ -1597,7 +1597,7 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+			(property "Footprint" "PicoBTKM:SOT-23-6_Handsoldering"
 				(at 1.27 -6.35 0)
 				(effects
 					(font
@@ -3794,7 +3794,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+		(property "Footprint" "PicoBTKM:SOT-23-6_Handsoldering"
 			(at 55.88 53.34 0.0000)
 			(effects
 				(font
@@ -3858,7 +3858,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+		(property "Footprint" "PicoBTKM:SOT-23-6_Handsoldering"
 			(at 96.52 53.34 0.0000)
 			(effects
 				(font

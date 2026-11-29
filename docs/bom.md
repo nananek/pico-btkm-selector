@@ -25,7 +25,7 @@
 | — | 基板 | JLCPCB 2 層、1.6 mm、FR-4、HASL、緑レジスト、白シルク、85×80 mm 長方形 | 5 枚 | [JLCPCB](https://jlcpcb.com/) | PCB のみ。PCBA なし。最小ロット 5 枚 |
 | — | M3 ねじ、ナット | 長さ 8 mm 程度 | 4 組 | マルツの汎用品 | 基板の固定用 |
 
-基板のフットプリントは KiCad 9 の標準ライブラリと基板ローカルの `footprints/` を使っている。Pico WH は `PicoBTKM:RaspberryPi_Pico_Common_THT`（標準フットプリントの courtyard をピン列だけに変更）、USB-A は `Connector_USB:USB_A_Molex_67643_Horizontal`、SW6 は `Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q` を使う。F1/F2 は BOM の MF-R050 に合わせた 5.1 mm インラインの `PicoBTKM:Fuse_Bourns_MF-R050` を基板ローカルに置いている。ESD1/ESD2 は `Package_TO_SOT_SMD:SOT-23-6` を使う。KiCad 標準の `Fuse_Bourns_MF-RHT050` はリードが 1.2 mm ずれるため使わない。リセッタブルヒューズは無極性である。候補の MF-R050 と SS-12SDP2 を載せる前に、本体寸法とノブの向きを実部品で確認する。
+基板のフットプリントは KiCad 9 の標準ライブラリと基板ローカルの `footprints/` を使っている。Pico WH は `PicoBTKM:RaspberryPi_Pico_Common_THT`（標準フットプリントの courtyard をピン列だけに変更）、USB-A は `Connector_USB:USB_A_Molex_67643_Horizontal`、SW6 は `Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q` を使う。F1/F2 は BOM の MF-R050 に合わせた 5.1 mm インラインの `PicoBTKM:Fuse_Bourns_MF-R050` を基板ローカルに置いている。ESD1/ESD2 は `PicoBTKM:SOT-23-6_Handsoldering` を使う。標準の SOT-23-6 よりパッドを長くし、courtyard を詰めたローカルコピーである。KiCad 標準の `Fuse_Bourns_MF-RHT050` はリードが 1.2 mm ずれるため使わない。リセッタブルヒューズは無極性である。候補の MF-R050 と SS-12SDP2 を載せる前に、本体寸法とノブの向きを実部品で確認する。
 
 ## 調達の方針
 

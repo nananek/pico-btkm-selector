@@ -91,7 +91,7 @@ def main():
         "C9-C11: + = marked side",
         "C1-C5: under the Pico",
         "SW6: pin 1 = square pad",
-        "ESD1/ESD2: SOT-23-6, pin 1",
+        "ESD1/ESD2: SOT-23-6 handsolder, pin 1",
         "R/C/SW: non-polar",
         "SMD: ESD only",
     ]

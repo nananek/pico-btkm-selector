@@ -153,8 +153,10 @@ courtyard の重なり、基板外、基板サイズ、USB-A の向きとツラ�
 - SW6 は `Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q` を
   置いている。BOM の候補は SS-12SDP2 である。ノブの向きと取り付け穴を
   実部品で確認する。
-- ESD1/ESD2 は `Power_Protection:USBLC6-2SC6` と `Package_TO_SOT_SMD:SOT-23-6` を使う。
-  D+/D- と VBUS をコネクタ側でクランプする。J1/J2 の間の上辺寄りに置き、
+- ESD1/ESD2 は `Power_Protection:USBLC6-2SC6` と
+  `PicoBTKM:SOT-23-6_Handsoldering` を使う。標準よりパッドを長くした
+  手はんだ用フットプリントで、courtyard はコネクタと干渉しないよう詰めている。
+  D+/D- と VBUS をコネクタ側でクランプする。J1/J2 の直下に置き、
   SOT-23-6 だけ SMD で、残りは THT。
 - タクトスイッチは `SW_PUSH_6mm_H4.3mm`、LED は `LED_D3.0mm` を使う。
 - 電解コンデンサは 5 mm 径、2 mm リードピッチの `CP_Radial_D5.0mm_P2.00mm`。

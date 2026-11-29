@@ -358,6 +358,7 @@ class Router:
             (31.0, 6.5),
             (45.0, 40.0),
             (45.0, 60.0),
+            (19.0, 20.0),
         ]
         added = 0
         for x, y in candidates:
@@ -543,9 +544,15 @@ def main():
 
     # Power first with wide keepouts, then signals.
     power_nets = {"VBUS_5V", "VBUS_A", "VBUS_B", "+3V3"}
+    priority = {
+        "/USBA_DP", "/USBA_DM", "/USBB_DP", "/USBB_DM",
+        "/USBA_DP_CONN", "/USBA_DM_CONN",
+        "/USBB_DP_CONN", "/USBB_DM_CONN",
+    }
     order = sorted((name for name in router.net_pads
                     if logical_net(name) != "GND"),
                    key=lambda name: (0 if logical_net(name) in power_nets else 1,
+                                     0 if name in priority else 1,
                                      name))
     failures = 0
     for net_name in order:

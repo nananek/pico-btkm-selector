@@ -213,7 +213,7 @@ ESD 保護素子は v1 では載せない。スルーホールの USB ESD アレ
 
 ### ヒューズの配置
 
-ヒューズは基板の奥側、USB-A コネクタの近くに置く。手前のボタン操作領域には置かない。リードを曲げて低く実装できるようにし、シルクに「FUSE」と定格を印刷する。基板を手で持ったときや、ボタンを押したときに、指がヒューズの本体やリードに触れないことを基板の外形で確認する。
+ヒューズは基板の奥側、USB-A コネクタの近くに置く。手前のボタン操作領域には置かない。リードを曲げて低く実装できるようにし、シルクに F1/F2 の記号、定格、無極性であることを印刷する。基板を手で持ったときや、ボタンを押したときに、指がヒューズの本体やリードに触れないことを基板の外形で確認する。
 
 ### 接続モードスイッチ
 
@@ -257,7 +257,7 @@ USB-A は奥の辺に 2 個並べ、ケーブルを奥へ出す。Pico WH は中
 
 アンテナは右辺に来るため、その周囲 15 mm は銅箔と部品を置かない。USB-A の右側のコネクタとケーブルはアンテナから離す。ボタンと LED は手前側にあり、アンテナから離れている。
 
-手前のボタン列から 30 mm 以内には、ボタン、LED、Pico WH 以外の背の高い部品を置かない。ヒューズ、スライドスイッチ、UART 穴は奥側にまとめる。シルクにはボタンの機能 (USB、BLE1〜BLE4)、USB-A の用途 (KEYBOARD、MOUSE)、LED の番号、ピン 1 の印、ヒューズの定格、スライドスイッチの SEQ/MULTI を印刷する。
+手前のボタン列から 30 mm 以内には、ボタン、LED、Pico WH 以外の背の高い部品を置かない。ヒューズ、スライドスイッチ、UART 穴は奥側にまとめる。シルクには全部品の基準記号、ボタンの機能 (USB、BLE1〜BLE4)、USB-A の用途 (KEYBOARD、MOUSE)、LED の番号と A/K、ピン 1 の印、ヒューズの定格と無極性の注記、スライドスイッチの SEQ/MULTI を印刷する。電解コンデンサには + マークを付け、LED はカソード側を K、アノード側を A と表示する。
 
 ### JLCPCB の発注設定
 
@@ -280,7 +280,7 @@ JLCPCB には PCB のみを発注し、PCBA は使わない。部品は手はん
 
 ### 基板の実装
 
-KiCad 9 のプロジェクトを [`../hardware/pico_btkm_selector/`](../hardware/pico_btkm_selector/README.md) に置いた。外形は 85 mm × 80 mm、2 層、1.6 mm で、左辺にケーブル逃げの切り欠き、四隅に M3 穴を開ける。Pico は KiCad 標準の `Module:RaspberryPi_Pico_Common_THT` をソケットとして使い、USB-A は `USB_A_Molex_67643_Horizontal` を使う。F1/F2 は `Fuse_Bourns_MF-RHT050`、SW6 は `SW_Slide_SPDT_Straight_CK_OS102011MS2Q` のフットプリントで設計しており、発注前に実部品のリードピッチとノブの向きを確認する。
+KiCad 9 のプロジェクトを [`../hardware/pico_btkm_selector/`](../hardware/pico_btkm_selector/README.md) に置いた。外形は 85 mm × 80 mm、2 層、1.6 mm で、左辺にケーブル逃げの切り欠き、四隅に M3 穴を開ける。Pico は KiCad 標準の `Module:RaspberryPi_Pico_Common_THT` をソケットとして使い、USB-A は `USB_A_Molex_67643_Horizontal` を使う。F1/F2 は BOM の MF-R050 に合わせた 5.1 mm インラインの `PicoBTKM:Fuse_Bourns_MF-R050` を基板ローカルの `footprints/` に置いている。SW6 は `SW_Slide_SPDT_Straight_CK_OS102011MS2Q` のフットプリントで設計しており、発注前に実部品の本体寸法とノブの向きを確認する。
 
 配線は信号 0.2 mm、電源 0.5 mm、クリアランス 0.2 mm とし、ビアは 0.6 mm / ドリル 0.3 mm とした。GND は F.Cu のベタで接続し、右辺の 15 mm と Pico フットプリント内のアンテナ keep-out には銅箔を置かない。ERC は 0 error、DRC は 0 violation / 0 unconnected、schematic parity は 0 である。Gerber とドリルは `hardware/pico_btkm_selector/gerbers/` に出力する。
 

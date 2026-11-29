@@ -51,7 +51,7 @@ Pico WH をソケットに載せ、下流の USB キーボードとマウスを 
 - Bluetooth Classic (BR/EDR) の HID。実装しない。
 - バッテリー動作。
 - オーディオ、ゲームパッド、ベンダー固有の HID 機能。
-- USB ハブ。v1 の設計では下流ポートを 2 つ独立して使う。ハブを使う案は未決事項に残す。
+- USB ハブ。下流ポートは 2 つ独立して使う。
 - USB-C の上流コネクタ。
 - ケースの設計。基板は露出したまま使う。
 - ファームウェアの OTA 更新。書き込みは BOOTSEL と USB で行う。
@@ -123,9 +123,28 @@ SEQ は接続管理が単純で、消費電力も小さい。MULTI は切り替�
 
 ### Pico WH の載せ方
 
-Pico WH (SC0919) はピンヘッダー実装済みの完成品を使う。基板側に 2×20 の 2.54 mm ピンソケットを置き、Pico WH を差し込む。Pico WH の micro-B コネクタは基板の奥側の端に来るようにし、ケーブルのオーバーモールドが基板に当たらないよう、基板の端に切り欠きを設ける。
+Pico WH (SC0919) はピンヘッダー実装済みの完成品を使う。基板側に 2×20 の 2.54 mm ピンソケットを置き、Pico WH を差し込む。Pico WH の micro-B コネクタは基板の奥側の端に来るようにし、ケーブルのオーバーモールドが基板に当たらないよう、基板の端に切り欠きを設ける。Pico 2 WH (SC1634) も同じ 2×20 のピン配置なので、同じソケットに載る。v1 は Pico WH を標準とし、Pico 2 WH は将来の差し替え用に互換性だけ確保する。
 
-Pico W のアンテナは USB コネクタの反対側の端にある。アンテナの下と周囲には銅箔、部品、金属製の物体を置かない。基板上はアンテナ直下を全面的に keep-out とし、USB-A コネクタやボタンからの距離を 15 mm 以上確保する。Pico WH はソケットで約 8.5 mm 浮くため、基板の銅箔よりは条件が良い。
+Pico W のアンテナは USB コネクタの反対側の端にある。アンテナの下と周囲には銅箔、部品、金属製の物体を置かない。基板上はアンテナ直下を全面的に keep-out とし、USB-A コネクタやボタンからの距離を 15 mm 以上確保する。Pico WH はソケットで約 8.5 mm 浮くため、基板の銅箔よりは条件が良い。Pico 2 WH も同じアンテナ配置なので、同じ keep-out を適用する。
+
+### MCU の選定 (RP2040 と RP2350)
+
+v1 は Pico WH (RP2040) を標準とする。基板は Pico 2 WH (RP2350) も載る形状にし、将来の差し替えに備える。RP2350 は PIO が 3 ブロック 12 ステートマシン、SRAM 520 KB、CPU 150 MHz で余裕があるが、Pico-PIO-USB の RP2350 対応は RP2040 ほど実績がなく、ボードのプルダウン条件に敏感な報告がある。RP2350-E9 の入力プルダウンの制約が USB ホストの 15 kΩ プルダウンと相性が悪い可能性もある。v1 の 2 ポートは RP2040 の 8 ステートマシンで足り、SRAM も足りるため、実績のある RP2040 を選ぶ。
+
+| 項目 | Pico WH (RP2040) | Pico 2 WH (RP2350) |
+| --- | --- | --- |
+| CPU | Cortex-M0+ 133 MHz | Cortex-M33 150 MHz / RISC-V |
+| SRAM | 264 KB | 520 KB |
+| Flash | 2 MB | 4 MB |
+| PIO | 2 ブロック / 8 ステートマシン | 3 ブロック / 12 ステートマシン |
+| 2 ポートの PIO | 6 基使用、2 基余り | 6 基使用、6 基余り |
+| Pico-PIO-USB | 実績が長い | 対応はあるが実績が少ない |
+| RP2350-E9 | なし | 入力プルダウンの制約。A4 ステッピングで修正 |
+| 技適 | 008-220422 | 020-240399 |
+| 価格 (参考) | 約 1,375 円 | 約 1,710 円 |
+| 基板の互換性 | 2×20 ソケット | 同じ 2×20 ソケット |
+
+RP2350 を標準にする条件は、Pico-PIO-USB の RP2350 対応が安定し、E9 が修正された A4 以降の個体が安定して入手できることだ。v1 の基板は両方を載せられるようにし、ファームウェアは `PICO_BOARD=pico_w` を標準、`pico2_w` を代替のビルドターゲットとする。価格は 2026 年 11 月時点の秋月電子の税込価格を参考にした。
 
 ### ピン割り当て
 
@@ -262,7 +281,7 @@ JLCPCB には PCB のみを発注し、PCBA は使わない。部品は手はん
 
 詳細は [`bom.md`](bom.md) に置く。主要部品を次に示す。
 
-- Raspberry Pi Pico WH (SC0919、マルツ RASPBERRYPI-PICO-WH)
+- Raspberry Pi Pico WH (SC0919、マルツ RASPBERRYPI-PICO-WH) を標準とする。Pico 2 WH (SC1634) は同じソケットに載る代替。
 - 2×20 の 2.54 mm ピンソケット
 - USB-A メス、右アングル、スルーホール ×2
 - 6 mm タクトスイッチ ×5
@@ -278,7 +297,7 @@ JLCPCB には PCB のみを発注し、PCBA は使わない。部品は手はん
 
 ### 言語とライブラリ
 
-C11 で書き、Pico SDK 2.3.1 を使う。BTstack と TinyUSB は Pico SDK に同梱されたものを使う。PIO USB ホストは Pico-PIO-USB 0.7.3 を使う。ビルドは CMake で行い、`PICO_BOARD=pico_w` を指定する。
+C11 で書き、Pico SDK 2.3.1 を使う。BTstack と TinyUSB は Pico SDK に同梱されたものを使う。PIO USB ホストは Pico-PIO-USB 0.7.3 を使う。ビルドは CMake で行い、標準は `PICO_BOARD=pico_w`、Pico 2 WH を使う場合は `PICO_BOARD=pico2_w` を指定する。
 
 MicroPython は使わない。PIO USB ホスト、TinyUSB のホストとデバイスの同時利用、BTstack の HID サービスをまとめて扱うには、C の SDK が必要である。
 
@@ -512,6 +531,7 @@ crc32
 | リスク | 影響 | 対策 |
 | --- | --- | --- |
 | Pico-PIO-USB の 2 ポートと TinyUSB ホストの組み合わせが不安定 | 下流デバイスが認識されない | 最初にブレッドボードで 2 ポート同時接続を検証する。不安定なら 1 ポート + ハブ、または 1 ポート運用に切り替える |
+| Pico 2 WH (RP2350) の PIO USB ホストが不安定 | 下流デバイスが認識されない | v1 は Pico WH (RP2040) を標準にする。Pico 2 WH は PIO USB の検証が済むまで標準にしない |
 | PIO のステートマシン不足 | 2 ポート目が使えない | 他の用途に PIO を使わない。1 ポートあたり 3 基の見積もりを実機で確認する |
 | MULTI モードで 4 台の BLE 接続が不安定 | 接続が切れる、レイテンシが増える | 実機で接続数を増やしながら確認する。必要なら上限を 2〜3 台に下げる |
 | 接続中に広告できないコントローラ | ペアリングや追加接続ができない | ペアリング中だけ他の接続を切断するフォールバックを用意する |
@@ -532,7 +552,7 @@ crc32
 ## 開発の順序
 
 1. この設計文書をレビューし、未決事項を決める。
-2. Pico WH とブレッドボードで、PIO USB ホスト 2 ポートと TinyUSB デバイスの同時動作を確認する。
+2. Pico WH (RP2040) とブレッドボードで、PIO USB ホスト 2 ポートと TinyUSB デバイスの同時動作を確認する。Pico 2 WH (RP2350) は基板の互換性確認だけ行い、PIO USB の検証は別途とする。
 3. BLE HID の 4 スロット、ペアリング、SEQ/MULTI の切り替え、再接続を確認する。
 4. HID パーサとルーターを実装し、パススルーと BLE の両方でキーボードとマウスを動かす。
 5. KiCad で回路図とレイアウトを作る。ERC と DRC を通し、JLCPCB の設計ルールに合わせる。
@@ -544,6 +564,7 @@ crc32
 
 - [Raspberry Pi Pico W datasheet](https://pip.raspberrypi.com/documents/RP-008312-DS-pico-w-datasheet.pdf)
 - [Raspberry Pi Pico SDK](https://github.com/raspberrypi/pico-sdk)
+- [Raspberry Pi Pico 2 W product page](https://www.raspberrypi.com/products/raspberry-pi-pico-2/)
 - [Pico-PIO-USB](https://github.com/sekigon-gonnoc/Pico-PIO-USB)
 - [BTstack](https://github.com/bluekitchen/btstack)
 - [TinyUSB](https://github.com/hathach/tinyusb)

@@ -13,6 +13,9 @@ POWER_NETS = {"/VBUS_5V", "/VBUS_A", "/VBUS_B", "/+3V3", "/GND"}
 CONNECTOR_REFS = {"J1", "J2"}
 KEEPOUT_X = 70.0
 KEEPOUT_ALLOWED = {"J3", "H1", "H2", "H3", "H4"}
+# These 100 nF caps sit under the Pico module. The 2x20 socket leaves about
+# 8.5 mm under the Pico PCB, so the 2D courtyard check cannot judge them.
+UNDER_PICO = {"C1", "C2", "C3", "C4", "C5"}
 
 
 def mm(value):
@@ -110,6 +113,9 @@ def main():
             print(f"OUTSIDE {a}: {ax0:.2f} {ay0:.2f} {ax1:.2f} {ay1:.2f}")
             failures += 1
         for b in refs[i + 1:]:
+            if ((a == "J3" and b in UNDER_PICO) or
+                    (b == "J3" and a in UNDER_PICO)):
+                continue
             if overlaps(boxes[a], boxes[b]):
                 print(f"OVERLAP {a} / {b}: "
                       f"{boxes[a][0]:.2f},{boxes[a][1]:.2f} "

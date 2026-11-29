@@ -3060,7 +3060,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Module:RaspberryPi_Pico_Common_THT"
+		(property "Footprint" "PicoBTKM:RaspberryPi_Pico_Common_THT"
 			(at 154.94 144.78 0.0000)
 			(effects
 				(font

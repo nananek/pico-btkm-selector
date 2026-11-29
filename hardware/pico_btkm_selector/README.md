@@ -34,7 +34,7 @@ Pico WH をソケットに載せ、下流 USB-A 2 ポートと BLE 4 スロッ�
 | `qr_repo.json` | 裏面 QR の行列。URL とモジュール寸法 |
 | `qr-preview.png` / `qr-preview-back.png` | QR の読み取り確認用プレビュー |
 | `requirements.txt` / `requirements-qr.txt` | 回路図生成と QR 生成の依存バージョン |
-| `footprints/` / `fp-lib-table` | 基板ローカルのフットプリント。F1/F2 の MF-R050 |
+| `footprints/` / `fp-lib-table` | 基板ローカルのフットプリント。F1/F2 の MF-R050 と Pico の courtyard 変更 |
 | `scripts/` | 回路図・PCB・配線・QR の生成スクリプト |
 | `Makefile` | 再生成と検証の入り口 |
 
@@ -42,6 +42,7 @@ Pico WH をソケットに載せ、下流 USB-A 2 ポートと BLE 4 スロッ�
 
 - 全部品の基準記号 (J1、R1、C1、SW1、LED1 など) を部品の近くに印刷する。
 - 手前のボタンは、左端を **USB**（上流 USB ホストへのパススルー）、残りを **BLE1〜BLE4** と表示する。
+- ボタン用の C1〜C5 は Pico ソケットの下に置く。ボタンと基板の手前辺の間には部品を置かず、指で押す面を空ける。
 - 基板左側に、Pico WH ソケット、抵抗、コンデンサ、ヒューズの値と、向きの注意をまとめた小さな表を置く。
 - 向き・極性がある部品はシルクで明示する。
   - 電解コンデンサ C9〜C11: `+` マーク
@@ -130,8 +131,10 @@ courtyard の重なり、基板外、基板サイズ、USB-A の向きとツラ�
 
 ## 部品とフットプリントの注意
 
-- Pico WH は KiCad 標準の `Module:RaspberryPi_Pico_Common_THT` を使う。
-  ピン番号、USB ケーブル逃げ、アンテナ keep-out が Pico 用になっている。
+- Pico WH は `footprints/PicoBTKM.pretty/RaspberryPi_Pico_Common_THT.kicad_mod` を使う。
+  標準フットプリントの courtyard をピン列の 2 本に変更し、Pico の下へ
+  背の低いコンデンサを置けるようにしている。ピン番号、USB ケーブル逃げ、
+  アンテナ keep-out は標準と同じ。
 - USB-A は `Connector_USB:USB_A_Molex_67643_Horizontal` を使う。
   このフットプリントは開口がローカル +Y 側にある。J1/J2 は 180 度回転し、
   開口を基板の奥辺 (y=0) に向け、F.Fab の前面が基板端とツライチになる
@@ -149,6 +152,7 @@ courtyard の重なり、基板外、基板サイズ、USB-A の向きとツラ�
 - タクトスイッチは `SW_PUSH_6mm_H4.3mm`、LED は `LED_D3.0mm` を使う。
 - 電解コンデンサは 5 mm 径、2 mm リードピッチの `CP_Radial_D5.0mm_P2.00mm`。
 - セラミックコンデンサは 5 mm リードピッチの `C_Disc_D5.0mm_W2.5mm_P5.00mm`。
+  ボタン用の C1〜C5 は Pico ソケット下の中央 (y=46 mm) に並べる。
 - 抵抗は 1/4 W の `R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal`。
 
 ## 発注

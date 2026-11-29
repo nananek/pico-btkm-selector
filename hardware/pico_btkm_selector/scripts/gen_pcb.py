@@ -95,6 +95,20 @@ def add_qr(board, root):
     module = float(data["module_mm"])
     x0, y0 = data["origin_mm"]
     columns = len(rows[0])
+    size = len(rows) * module
+    # Keep the bottom copper out from under the QR so the soldermask
+    # background is uniform from edge to edge.
+    back_only = pcbnew.LSET()
+    back_only.AddLayer(pcbnew.B_Cu)
+    add_zone(
+        board,
+        [(x0 - 0.5, y0 - 0.5),
+         (x0 + size + 0.5, y0 - 0.5),
+         (x0 + size + 0.5, y0 + size + 0.5),
+         (x0 - 0.5, y0 + size + 0.5)],
+        back_only,
+        keepout=True,
+    )
     # The QR is on B.SilkS, so mirror it in board coordinates. The back view
     # then shows the normal matrix.
     for row_index, row in enumerate(rows):
@@ -241,23 +255,21 @@ def main():
     for ref, (x, y, size) in REFERENCE_TEXT.items():
         place_reference(board, ref, x, y, size)
 
-    # Ground plane on the bottom. The right 15 mm strip is a copper keepout
-    # around the Pico antenna.
+    # GND pours on both copper layers. The right 15 mm strip is a copper
+    # keepout around the Pico antenna.
     both_layers = pcbnew.LSET()
     both_layers.AddLayer(pcbnew.F_Cu)
     both_layers.AddLayer(pcbnew.B_Cu)
     front_layer = pcbnew.LSET()
     front_layer.AddLayer(pcbnew.F_Cu)
-    add_zone(
-        board,
-        [(0.5, 0.5),
-         (design.BOARD_WIDTH_MM - 0.5, 0.5),
-         (design.BOARD_WIDTH_MM - 0.5, design.BOARD_HEIGHT_MM - 0.5),
-         (0.5, design.BOARD_HEIGHT_MM - 0.5)],
-        front_layer,
-        net=nets["GND"],
-        keepout=False,
-    )
+    back_layer = pcbnew.LSET()
+    back_layer.AddLayer(pcbnew.B_Cu)
+    pour = [(0.5, 0.5),
+            (design.BOARD_WIDTH_MM - 0.5, 0.5),
+            (design.BOARD_WIDTH_MM - 0.5, design.BOARD_HEIGHT_MM - 0.5),
+            (0.5, design.BOARD_HEIGHT_MM - 0.5)]
+    add_zone(board, pour, front_layer, net=nets["GND"], keepout=False)
+    add_zone(board, pour, back_layer, net=nets["GND"], keepout=False)
     add_zone(
         board,
         [(70.0, 0.0), (design.BOARD_WIDTH_MM, 0.0),

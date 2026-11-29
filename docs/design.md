@@ -282,7 +282,7 @@ JLCPCB には PCB のみを発注し、PCBA は使わない。部品は手はん
 
 KiCad 9 のプロジェクトを [`../hardware/pico_btkm_selector/`](../hardware/pico_btkm_selector/README.md) に置いた。外形は 85 mm × 80 mm、2 層、1.6 mm で、左辺にケーブル逃げの切り欠き、四隅に M3 穴を開ける。Pico は `PicoBTKM:RaspberryPi_Pico_Common_THT`（標準フットプリントの courtyard をピン列だけに変更）をソケットとして使い、USB-A は `USB_A_Molex_67643_Horizontal` を使う。F1/F2 は BOM の MF-R050 に合わせた 5.1 mm インラインの `PicoBTKM:Fuse_Bourns_MF-R050` を基板ローカルの `footprints/` に置いている。SW6 は `SW_Slide_SPDT_Straight_CK_OS102011MS2Q` のフットプリントで設計しており、発注前に実部品の本体寸法とノブの向きを確認する。
 
-配線は信号 0.2 mm、電源 0.5 mm、クリアランス 0.2 mm とし、ビアは 0.6 mm / ドリル 0.3 mm とした。GND は F.Cu のベタで接続し、右辺の 15 mm と Pico フットプリント内のアンテナ keep-out には銅箔を置かない。ERC は 0 error、DRC は 0 violation / 0 unconnected、schematic parity は 0 である。Gerber とドリルは `hardware/pico_btkm_selector/gerbers/` に出力する。
+配線は信号 0.2 mm、電源 0.5 mm、クリアランス 0.2 mm とし、ビアは 0.6 mm / ドリル 0.3 mm とした。GND は F.Cu と B.Cu のベタで接続し、右辺の 15 mm、Pico フットプリント内のアンテナ keep-out、QR の下には銅箔を置かない。ERC は 0 error、DRC は 0 violation / 0 unconnected、schematic parity は 0 である。Gerber とドリルは `hardware/pico_btkm_selector/gerbers/` に出力する。
 
 USB D+/D- は Pico のピン配置の都合で長めの配線になる。22 Ω の直列抵抗を入れてあるが、実機で安定性を確認する。
 

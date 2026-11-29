@@ -4,7 +4,7 @@
 
 static bool valid_target(mode_target_t target)
 {
-    return target >= TARGET_PASSTHROUGH && target <= TARGET_BT4;
+    return target <= TARGET_BT4;
 }
 
 static uint32_t connect_action_for_slot(slot_state_t slot)

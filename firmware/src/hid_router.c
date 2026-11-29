@@ -138,17 +138,16 @@ bool hid_router_keyboard_pending(const hid_router_t *router)
     return router->keyboard_revision != router->keyboard_sent_revision;
 }
 
-void hid_router_build_nkro(hid_router_t *router,
+void hid_router_build_nkro(const hid_router_t *router,
                            uint8_t out[HID_ROUTER_NKRO_REPORT_SIZE])
 {
     uint8_t keys[HID_NKRO_BYTES];
 
     merged_keyboard(router, &out[0], keys);
     memcpy(&out[1], keys, HID_NKRO_BYTES);
-    router->keyboard_sent_revision = router->keyboard_revision;
 }
 
-size_t hid_router_build_boot(hid_router_t *router,
+size_t hid_router_build_boot(const hid_router_t *router,
                              uint8_t out[HID_ROUTER_BOOT_REPORT_SIZE])
 {
     uint8_t keys[HID_NKRO_BYTES];
@@ -160,6 +159,9 @@ size_t hid_router_build_boot(hid_router_t *router,
     out[0] = modifiers;
 
     for (unsigned usage = 1; usage < HID_NKRO_USAGES && used < 6u; usage++) {
+        if (usage >= 0xE0u && usage <= 0xE7u) {
+            continue;
+        }
         uint8_t bit = (uint8_t)(1u << (usage % 8u));
         if ((keys[usage / 8u] & bit) != 0u) {
             out[2u + used] = (uint8_t)usage;
@@ -167,8 +169,12 @@ size_t hid_router_build_boot(hid_router_t *router,
         }
     }
 
-    router->keyboard_sent_revision = router->keyboard_revision;
     return HID_ROUTER_BOOT_REPORT_SIZE;
+}
+
+void hid_router_commit_keyboard(hid_router_t *router)
+{
+    router->keyboard_sent_revision = router->keyboard_revision;
 }
 
 bool hid_router_mouse_pending(const hid_router_t *router)
@@ -178,17 +184,10 @@ bool hid_router_mouse_pending(const hid_router_t *router)
            router->mouse_wheel != 0;
 }
 
-bool hid_router_take_mouse(hid_router_t *router,
-                           uint8_t out[HID_ROUTER_MOUSE_REPORT_SIZE])
+void hid_router_build_mouse(const hid_router_t *router,
+                            uint8_t out[HID_ROUTER_MOUSE_REPORT_SIZE])
 {
     uint8_t buttons = merged_mouse_buttons(router);
-
-    if (buttons == router->last_sent_buttons &&
-        router->mouse_x == 0 && router->mouse_y == 0 &&
-        router->mouse_wheel == 0) {
-        return false;
-    }
-
     int16_t x = clamp_i16(router->mouse_x);
     int16_t y = clamp_i16(router->mouse_y);
     int8_t wheel = clamp_i8(router->mouse_wheel);
@@ -199,11 +198,24 @@ bool hid_router_take_mouse(hid_router_t *router,
     out[3] = (uint8_t)(y & 0xFF);
     out[4] = (uint8_t)((uint16_t)y >> 8);
     out[5] = (uint8_t)wheel;
+}
 
+void hid_router_commit_mouse(hid_router_t *router)
+{
     router->mouse_x = 0;
     router->mouse_y = 0;
     router->mouse_wheel = 0;
-    router->last_sent_buttons = buttons;
+    router->last_sent_buttons = merged_mouse_buttons(router);
+}
+
+bool hid_router_take_mouse(hid_router_t *router,
+                           uint8_t out[HID_ROUTER_MOUSE_REPORT_SIZE])
+{
+    if (!hid_router_mouse_pending(router)) {
+        return false;
+    }
+    hid_router_build_mouse(router, out);
+    hid_router_commit_mouse(router);
     return true;
 }
 
@@ -213,14 +225,18 @@ bool hid_router_consumer_pending(const hid_router_t *router)
            merged_consumer(router) != router->last_sent_consumer;
 }
 
-void hid_router_build_consumer(hid_router_t *router,
+void hid_router_build_consumer(const hid_router_t *router,
                                uint8_t out[HID_ROUTER_CONSUMER_REPORT_SIZE])
 {
     uint16_t usage = merged_consumer(router);
 
     out[0] = (uint8_t)(usage & 0xFF);
     out[1] = (uint8_t)(usage >> 8);
-    router->last_sent_consumer = usage;
+}
+
+void hid_router_commit_consumer(hid_router_t *router)
+{
+    router->last_sent_consumer = merged_consumer(router);
     router->consumer_sent_valid = true;
 }
 

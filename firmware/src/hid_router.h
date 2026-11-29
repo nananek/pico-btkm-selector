@@ -46,15 +46,22 @@ void hid_router_apply(hid_router_t *router, uint8_t source, const hid_input_t *i
 void hid_router_clear_source(hid_router_t *router, uint8_t source);
 
 bool hid_router_keyboard_pending(const hid_router_t *router);
-void hid_router_build_nkro(hid_router_t *router, uint8_t out[HID_ROUTER_NKRO_REPORT_SIZE]);
-size_t hid_router_build_boot(hid_router_t *router, uint8_t out[HID_ROUTER_BOOT_REPORT_SIZE]);
+void hid_router_build_nkro(const hid_router_t *router,
+                           uint8_t out[HID_ROUTER_NKRO_REPORT_SIZE]);
+size_t hid_router_build_boot(const hid_router_t *router,
+                             uint8_t out[HID_ROUTER_BOOT_REPORT_SIZE]);
+void hid_router_commit_keyboard(hid_router_t *router);
 
 bool hid_router_mouse_pending(const hid_router_t *router);
+void hid_router_build_mouse(const hid_router_t *router,
+                            uint8_t out[HID_ROUTER_MOUSE_REPORT_SIZE]);
 bool hid_router_take_mouse(hid_router_t *router, uint8_t out[HID_ROUTER_MOUSE_REPORT_SIZE]);
+void hid_router_commit_mouse(hid_router_t *router);
 
 bool hid_router_consumer_pending(const hid_router_t *router);
-void hid_router_build_consumer(hid_router_t *router,
+void hid_router_build_consumer(const hid_router_t *router,
                                uint8_t out[HID_ROUTER_CONSUMER_REPORT_SIZE]);
+void hid_router_commit_consumer(hid_router_t *router);
 
 /* Clears all pressed keys, buttons, and consumer usages. */
 void hid_router_release_all(hid_router_t *router);

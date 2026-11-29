@@ -25,6 +25,7 @@ void test_hid_router(void)
     CHECK(hid_router_keyboard_pending(&router));
 
     hid_router_build_nkro(&router, report);
+    hid_router_commit_keyboard(&router);
     CHECK_EQ_INT(0x02, report[0]);
     CHECK_EQ_INT(0x10, report[1]);
     CHECK(!hid_router_keyboard_pending(&router));
@@ -40,6 +41,7 @@ void test_hid_router(void)
     hid_router_apply(&router, 1, &input);
     CHECK(hid_router_keyboard_pending(&router));
     hid_router_build_nkro(&router, report);
+    hid_router_commit_keyboard(&router);
     CHECK_EQ_INT(0x10, report[1]);
     CHECK_EQ_INT(0x80, report[2]);
 
@@ -47,6 +49,7 @@ void test_hid_router(void)
     hid_router_clear_source(&router, 0);
     CHECK(hid_router_keyboard_pending(&router));
     hid_router_build_nkro(&router, report);
+    hid_router_commit_keyboard(&router);
     CHECK_EQ_INT(0x00, report[1]);
     CHECK_EQ_INT(0x80, report[2]);
 
@@ -61,6 +64,7 @@ void test_hid_router(void)
     uint8_t boot[HID_ROUTER_BOOT_REPORT_SIZE];
     CHECK_EQ_INT(HID_ROUTER_BOOT_REPORT_SIZE,
                  hid_router_build_boot(&router, boot));
+    hid_router_commit_keyboard(&router);
     CHECK_EQ_INT(0x01, boot[0]);
     CHECK_EQ_INT(0x00, boot[1]);
     CHECK_EQ_INT(1, boot[2]);
@@ -121,6 +125,7 @@ void test_hid_router(void)
     CHECK(hid_router_consumer_pending(&router));
     uint8_t media[HID_ROUTER_CONSUMER_REPORT_SIZE];
     hid_router_build_consumer(&router, media);
+    hid_router_commit_consumer(&router);
     CHECK_EQ_INT(0xE9, media[0]);
     CHECK_EQ_INT(0x00, media[1]);
     CHECK(!hid_router_consumer_pending(&router));
@@ -129,6 +134,7 @@ void test_hid_router(void)
     hid_router_apply(&router, 4, &input);
     CHECK(hid_router_consumer_pending(&router));
     hid_router_build_consumer(&router, media);
+    hid_router_commit_consumer(&router);
     CHECK_EQ_INT(0x00, media[0]);
     CHECK_EQ_INT(0x00, media[1]);
 
@@ -144,10 +150,12 @@ void test_hid_router(void)
     hid_router_build_nkro(&router, report);
     hid_router_take_mouse(&router, mouse);
     hid_router_build_consumer(&router, media);
+    hid_router_commit_consumer(&router);
 
     hid_router_release_all(&router);
     CHECK(hid_router_keyboard_pending(&router));
     hid_router_build_nkro(&router, report);
+    hid_router_commit_keyboard(&router);
     CHECK_EQ_INT(0x00, report[0]);
     CHECK_EQ_INT(0x00, report[1]);
     CHECK(hid_router_mouse_pending(&router));
@@ -155,5 +163,6 @@ void test_hid_router(void)
     CHECK_EQ_INT(0x00, mouse[0]);
     CHECK(hid_router_consumer_pending(&router));
     hid_router_build_consumer(&router, media);
+    hid_router_commit_consumer(&router);
     CHECK_EQ_INT(0x00, media[0]);
 }

@@ -1,0 +1,47 @@
+name: firmware
+
+on:
+  push:
+    paths:
+      - "firmware/**"
+      - ".github/workflows/firmware.yml"
+  pull_request:
+    paths:
+      - "firmware/**"
+      - ".github/workflows/firmware.yml"
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: make -C firmware test
+
+  pico-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build gcc-arm-none-eabi \
+            libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - name: Fetch Pico SDK
+        run: |
+          git clone --depth 1 --branch 2.3.1 \
+            --recurse-submodules --shallow-submodules \
+            https://github.com/raspberrypi/pico-sdk.git "$RUNNER_TEMP/pico-sdk"
+      - name: Fetch Pico-PIO-USB
+        run: |
+          git clone --depth 1 --branch 0.7.3 \
+            https://github.com/sekigon-gonnoc/Pico-PIO-USB.git "$RUNNER_TEMP/Pico-PIO-USB"
+      - name: Build
+        run: |
+          cmake -S firmware -B "$RUNNER_TEMP/build-pico" -G Ninja \
+            -DPICO_BOARD=pico_w \
+            -DPICO_SDK_PATH="$RUNNER_TEMP/pico-sdk" \
+            -DPICO_PIO_USB_PATH="$RUNNER_TEMP/Pico-PIO-USB" \
+            -DPICO_NO_PICOTOOL=1
+          cmake --build "$RUNNER_TEMP/build-pico"

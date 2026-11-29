@@ -155,7 +155,9 @@ static void add_range_field(hid_device_t *device, const hid_global_t *global,
     field->role = (uint8_t)role;
     field->report_size = global->report_size;
     field->flags = flags;
-    field->report_count = global->report_count;
+    field->report_count = global->report_count > HID_MAX_FIELD_ITEMS
+                              ? HID_MAX_FIELD_ITEMS
+                              : global->report_count;
     field->usage_page = page;
     field->usage_min = usage_min;
     field->usage_max = usage_max;
@@ -450,13 +452,13 @@ void hid_parser_decode(const hid_device_t *device, uint8_t report_id,
                 }
                 break;
             case HID_ROLE_MOUSE_X:
-                out->x += sign_extend(value, field->report_size);
+                out->x = hid_saturating_add_i32(out->x, sign_extend(value, field->report_size));
                 break;
             case HID_ROLE_MOUSE_Y:
-                out->y += sign_extend(value, field->report_size);
+                out->y = hid_saturating_add_i32(out->y, sign_extend(value, field->report_size));
                 break;
             case HID_ROLE_MOUSE_WHEEL:
-                out->wheel += sign_extend(value, field->report_size);
+                out->wheel = hid_saturating_add_i32(out->wheel, sign_extend(value, field->report_size));
                 break;
             case HID_ROLE_CONSUMER:
                 if (field->flags & HID_FIELD_VARIABLE) {

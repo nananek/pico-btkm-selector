@@ -123,6 +123,42 @@ void test_hid_parser(void)
     CHECK(input.mouse);
     CHECK_EQ_INT(0x07, input.buttons);
 
+    /* Many X fields in one report saturate instead of overflowing. */
+    const uint8_t many_x[] = {
+        0x05, 0x01, 0x09, 0x02, 0xA1, 0x01,
+        0x19, 0x30, 0x29, 0x30,
+        0x15, 0x00, 0x27, 0xFF, 0xFF, 0xFF, 0x7F,
+        0x75, 0x20, 0x95, 0x20, 0x81, 0x06,
+        0xC0,
+    };
+    CHECK(hid_parser_parse(&device, many_x, sizeof(many_x)));
+    uint8_t huge_x[128];
+    for (unsigned i = 0; i < 32; i++) {
+        huge_x[i * 4 + 0] = 0xFF;
+        huge_x[i * 4 + 1] = 0xFF;
+        huge_x[i * 4 + 2] = 0xFF;
+        huge_x[i * 4 + 3] = 0x7F;
+    }
+    hid_parser_decode(&device, 0, huge_x, sizeof(huge_x), &input);
+    CHECK_EQ_INT(INT32_MAX, input.x);
+
+    /* A huge report count is capped to keep one report bounded. */
+    const uint8_t huge_count[] = {
+        0x05, 0x01, 0x09, 0x06, 0xA1, 0x01,
+        0x05, 0x07, 0x19, 0x00, 0x29, 0xFF,
+        0x15, 0x00, 0x25, 0x01,
+        0x75, 0x01, 0x96, 0xFF, 0xFF,
+        0x81, 0x02,
+        0xC0,
+    };
+    CHECK(hid_parser_parse(&device, huge_count, sizeof(huge_count)));
+    CHECK_EQ_INT(1, device.field_count);
+    CHECK_EQ_INT(HID_MAX_FIELD_ITEMS, device.fields[0].report_count);
+    CHECK_EQ_INT(8192, hid_parser_report_size(&device, 0));
+    static const uint8_t zeros[8192] = {0};
+    hid_parser_decode(&device, 0, zeros, sizeof(zeros), &input);
+    CHECK(input.keyboard);
+
     /* Truncated descriptors are rejected. */
     const uint8_t truncated[] = {0x05, 0x01, 0x09};
     CHECK(!hid_parser_parse(&device, truncated, sizeof(truncated)));

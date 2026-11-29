@@ -143,7 +143,8 @@ uint32_t mode_plan_short_press(const mode_state_t *state, uint8_t slot_index,
 uint32_t mode_plan_slide_change(const mode_state_t *state, conn_mode_t next,
                                 const slot_state_t slots[MODE_SLOT_COUNT])
 {
-    if (state == NULL || slots == NULL || next == state->conn_mode) {
+    if (state == NULL || slots == NULL || !valid_target(state->target) ||
+        next == state->conn_mode) {
         return 0;
     }
 

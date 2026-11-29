@@ -166,6 +166,19 @@ void test_hid_router(void)
     hid_router_commit_consumer(&router);
     CHECK_EQ_INT(0x00, media[0]);
 
+    /* Accumulated movement saturates instead of overflowing. */
+    reset_input(&input);
+    input.mouse = true;
+    input.x = INT32_MAX;
+    input.y = INT32_MIN;
+    input.wheel = INT32_MAX;
+    hid_router_apply(&router, 7, &input);
+    hid_router_apply(&router, 7, &input);
+    CHECK(hid_router_take_mouse(&router, mouse));
+    CHECK_EQ_INT(INT16_MAX, (int16_t)(mouse[1] | (mouse[2] << 8)));
+    CHECK_EQ_INT(INT16_MIN, (int16_t)(mouse[3] | (mouse[4] << 8)));
+    CHECK_EQ_INT(INT8_MAX, (int8_t)mouse[5]);
+
     /* A transport reconnect resends the current state even without a change. */
     reset_input(&input);
     input.keyboard = true;

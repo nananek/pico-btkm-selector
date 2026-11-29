@@ -629,7 +629,7 @@ static void handle_hids_event(const uint8_t *packet)
         uint8_t report_id = hids_subevent_input_report_enable_get_report_id(packet);
         uint8_t enable = hids_subevent_input_report_enable_get_enable(packet);
         int index = slot_for_handle(handle);
-        if (index < 0) {
+        if (index < 0 || report_id >= 8u) {
             break;
         }
         if (enable) {

@@ -97,9 +97,9 @@ void hid_router_apply(hid_router_t *router, uint8_t source_index,
     if (input->mouse) {
         source->active = true;
         source->mouse_buttons = input->buttons;
-        router->mouse_x += input->x;
-        router->mouse_y += input->y;
-        router->mouse_wheel += input->wheel;
+        router->mouse_x = hid_saturating_add_i32(router->mouse_x, input->x);
+        router->mouse_y = hid_saturating_add_i32(router->mouse_y, input->y);
+        router->mouse_wheel = hid_saturating_add_i32(router->mouse_wheel, input->wheel);
     }
 
     if (input->consumer) {

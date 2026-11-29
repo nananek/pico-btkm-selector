@@ -221,7 +221,7 @@ USB-UART アダプタの TX を Pico の RX (GP1)、RX を Pico の TX (GP0) に
 
 ### 基板レイアウト
 
-基板は 2 層、1.6 mm、スルーホール、HASL を想定する。外形は 100 mm × 60 mm を目標とし、四隅に M3 の取り付け穴 (3.2 mm) を開ける。
+基板は JLCPCB に発注する 2 層、1.6 mm、FR-4、HASL（鉛フリー）の PCB を使う。外形は 100 mm × 60 mm とし、JLCPCB の 100 mm × 100 mm の枠に収める。四隅に M3 の取り付け穴 (3.2 mm) を開ける。ユニバーサル基板は使わない。配線の再現性、アンテナ keep-out、USB の差動配線を PCB で固定するためである。
 
 ```text
        奥 (上流 USB ケーブル)
@@ -239,6 +239,25 @@ Pico WH は左側に縦に置き、micro-B を奥の端に向ける。USB-A は�
 
 手前のボタン列から 30 mm 以内には、ボタンと LED 以外の背の高い部品を置かない。ヒューズ、スライドスイッチ、UART 穴は奥側にまとめる。シルクにはボタンの機能 (PASS、1〜4)、USB-A の用途 (KEYBOARD、MOUSE)、LED の番号、ピン 1 の印、ヒューズの定格、スライドスイッチの SEQ/MULTI を印刷する。
 
+### JLCPCB の発注設定
+
+JLCPCB には PCB のみを発注し、PCBA は使わない。部品は手はんだする。注文画面では次の設定を確認する。
+
+| 項目 | 設定 |
+| --- | --- |
+| 層数 | 2 層 |
+| 外形 | 100 mm × 60 mm |
+| 板厚 | 1.6 mm |
+| 材質 | FR-4 |
+| 表面処理 | HASL（鉛フリー） |
+| 銅箔 | 1 oz |
+| ソルダレジスト | 緑 |
+| シルク | 白 |
+| 数量 | 5 枚（最小ロット） |
+| 組立 | なし（PCB only） |
+
+設計ルールは JLCPCB の 2 層基板の標準能力に余裕を持たせる。最小線幅と最小間隔は 0.2 mm、最小穴径は 0.3 mm、アニュラリングは 0.3 mm、ソルダマスクのクリアランスは 0.1 mm、シルクの線幅は 0.15 mm 以上とする。実際の穴は 1.0 mm のピン穴と 3.2 mm の取り付け穴だけなので、最小穴径の制約には余裕がある。基板の外形は Edge.Cuts に 0.1 mm の線で描く。Gerber とドリルファイルを出力し、JLCPCB の注文画面で外形、穴、レジスト、シルクをプレビューする。アンテナ keep-out は銅箔と部品の両方に適用し、レジストの有無では代用しない。USB-A コネクタのシールド足がスロット形状を要求する場合は、JLCPCB のスロット対応と追加費用を確認する。
+
 ### 部品
 
 詳細は [`bom.md`](bom.md) に置く。主要部品を次に示す。
@@ -253,6 +272,7 @@ Pico WH は左側に縦に置き、micro-B を奥の端に向ける。USB-A は�
 - 22 Ω、15 kΩ、1 kΩ のリード抵抗
 - 100 nF、0.1 µF のセラミックコンデンサ、10 µF と 100 µF の電解コンデンサ
 - 1×4 の 2.54 mm ピンヘッダー (UART 用、任意)
+- JLCPCB に発注する 2 層基板 (PCB のみ、5 枚)
 
 ## ファームウェア設計
 
@@ -506,6 +526,7 @@ crc32
 | micro-B コネクタの耐久性 | 上流ケーブルが抜けやすい | 短いケーブルと strain relief を使う |
 | ESD 保護がない | 静電気で RP2040 が壊れる | v1 ではリスクとして受け入れる。必要なら SMD の ESD パッドを未実装で用意する |
 | マルツの在庫切れ | 部品が揃わない | 同等品を代替する。Pico WH は秋月電子でもよい |
+| JLCPCB の設計ルール違反 | 基板が作れない、修正が必要になる | 0.2 mm の線幅・間隔、0.3 mm の穴、0.3 mm のアニュラリングで余裕を持つ。注文画面のプレビューを確認する |
 | VID/PID が未取得 | 公開配布時に識別子が衝突する | 個人利用の試作では仮の ID を使い、配布前に pid.codes などで取得する |
 
 ## 開発の順序
@@ -514,8 +535,8 @@ crc32
 2. Pico WH とブレッドボードで、PIO USB ホスト 2 ポートと TinyUSB デバイスの同時動作を確認する。
 3. BLE HID の 4 スロット、ペアリング、SEQ/MULTI の切り替え、再接続を確認する。
 4. HID パーサとルーターを実装し、パススルーと BLE の両方でキーボードとマウスを動かす。
-5. 基板の回路図とレイアウトを作る。ERC と DRC を通す。
-6. 基板を発注し、部品を集める。
+5. KiCad で回路図とレイアウトを作る。ERC と DRC を通し、JLCPCB の設計ルールに合わせる。
+6. Gerber とドリルを出力し、JLCPCB に PCB のみ発注する。部品はマルツで集める。
 7. 実機でテスト計画を実施する。
 8. 取扱説明とファームウェアのリリースを作る。
 
@@ -528,4 +549,5 @@ crc32
 - [TinyUSB](https://github.com/hathach/tinyusb)
 - [USB HID 1.11 specification](https://www.usb.org/document-library/device-class-definition-hid-111)
 - [HID over GATT Profile 1.0](https://www.bluetooth.com/specifications/specs/hid-over-gatt-profile-1-0/)
+- [JLCPCB PCB capabilities](https://jlcpcb.com/capabilities/pcb-capabilities)
 - [マルツ Raspberry Pi Pico WH](https://www.marutsu.co.jp/pc/i/2737056/)

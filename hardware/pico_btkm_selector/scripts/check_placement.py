@@ -51,6 +51,13 @@ def main():
             print(f"USB_ORIENTATION {footprint.GetReference()}: "
                   f"expected 180 degrees, got {angle:.2f}")
             failures += 1
+        # The F.Fab body front is local y=12.99. With 180 degree rotation
+        # the front face is at position.y - 12.99. Keep it flush with y=0.
+        front_y = pcbnew.ToMM(footprint.GetPosition().y) - 12.99
+        if abs(front_y) > 0.05:
+            print(f"USB_FLUSH {footprint.GetReference()}: "
+                  f"front face at y={front_y:.2f}, expected 0.00")
+            failures += 1
 
     for i, a in enumerate(refs):
         ax0, ay0, ax1, ay1 = boxes[a]

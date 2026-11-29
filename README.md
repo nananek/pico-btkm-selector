@@ -31,6 +31,18 @@
 | [`hardware/pico_btkm_selector/`](hardware/pico_btkm_selector/README.md) | KiCad の回路図、PCB、Gerber、配線スクリプト |
 | [`THIRD_PARTY.md`](THIRD_PARTY.md) | 依存ライブラリのライセンス |
 
+## 基板
+
+100 mm × 100 mm、2 層、スルーホール部品のみの基板です。USB-A は基板の奥辺にツライチで置き、Pico WH は中央の 2×20 ソケットに載せます。右辺はアンテナ keep-out です。
+
+![基板の上面](hardware/pico_btkm_selector/render-top.png)
+
+![基板の下面](hardware/pico_btkm_selector/render-bottom.png)
+
+USB-A の開口方向は公式 STEP モデルで確認しています。
+
+![USB-A の向き](hardware/pico_btkm_selector/render-usb-orientation.png)
+
 ## 使い方 (予定)
 
 1. Pico WH を基板のソケットに載せる。

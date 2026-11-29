@@ -81,7 +81,7 @@ COMPONENTS = [
         # Molex 67643: opening is at local +Y. Rotate 180 so it faces the
         # top board edge; the body sits inside the board.
         "x": 28.5,
-        "y": 12.69,
+        "y": 12.99,
         "rot": 180,
         "schematic": (45, 35),
         "pins": {
@@ -99,7 +99,7 @@ COMPONENTS = [
         "value": "USB-A mouse",
         # Same orientation as J1.
         "x": 58.5,
-        "y": 12.69,
+        "y": 12.99,
         "rot": 180,
         "schematic": (85, 35),
         "pins": {

@@ -12,6 +12,12 @@ Pico WH をソケットに載せ、下流 USB-A 2 ポートと BLE 4 スロッ�
 - JLCPCB 用の Gerber とドリルを `gerbers/` と
   `pico_btkm_selector-gerbers.zip` に出力済み。
 
+![基板の上面](render-top.png)
+
+![基板の下面](render-bottom.png)
+
+![USB-A の開口方向](render-usb-orientation.png)
+
 ## ファイル
 
 | パス | 内容 |
@@ -94,10 +100,11 @@ courtyard の重なりと基板外だけを見るので、配置検討はこち�
   ピン番号、USB ケーブル逃げ、アンテナ keep-out が Pico 用になっている。
 - USB-A は `Connector_USB:USB_A_Molex_67643_Horizontal` を使う。
   このフットプリントは開口がローカル +Y 側にある。J1/J2 は 180 度回転し、
-  開口を基板の奥辺 (y=0) に向け、本体を基板内側に置く。公式 Molex 67643 の
-  STEP モデルで開口方向を確認済みで、`make placement` が J1/J2 の角度を
-  180 度として検査する。発注前に Molex 67643-3911 が 4 ピン、右アングル、
-  スルーホールであることを確認する。
+  開口を基板の奥辺 (y=0) に向け、F.Fab の前面が基板端とツライチになる
+  位置に置く。公式 Molex 67643 の STEP モデルで開口方向を確認済みで、
+  `make placement` が J1/J2 の角度 180 度と前面の y=0 を検査する。
+  発注前に Molex 67643-3911 が 4 ピン、右アングル、スルーホールであることを
+  確認する。
 - F1/F2 は `Fuse:Fuse_Bourns_MF-RHT050` を置いている。BOM の候補は
   Bourns MF-R050 である。リードピッチ 5.1 mm と本体寸法を実部品で確認する。
 - SW6 は `Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q` を

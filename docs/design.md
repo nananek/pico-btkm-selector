@@ -278,6 +278,14 @@ JLCPCB には PCB のみを発注し、PCBA は使わない。部品は手はん
 
 設計ルールは JLCPCB の 2 層基板の標準能力に余裕を持たせる。最小線幅と最小間隔は 0.2 mm、最小穴径は 0.3 mm、アニュラリングは 0.3 mm、ソルダマスクのクリアランスは 0.1 mm、シルクの線幅は 0.15 mm 以上とする。実際の穴は 1.0 mm のピン穴と 3.2 mm の取り付け穴だけなので、最小穴径の制約には余裕がある。基板の外形は Edge.Cuts に 0.1 mm の線で描く。Gerber とドリルファイルを出力し、JLCPCB の注文画面で外形、穴、レジスト、シルクをプレビューする。アンテナ keep-out は銅箔と部品の両方に適用し、レジストの有無では代用しない。USB-A コネクタのシールド足がスロット形状を要求する場合は、JLCPCB のスロット対応と追加費用を確認する。
 
+### 基板の実装
+
+KiCad 9 のプロジェクトを [`../hardware/pico_btkm_selector/`](../hardware/pico_btkm_selector/README.md) に置いた。外形は 100 mm × 100 mm、2 層、1.6 mm で、左辺にケーブル逃げの切り欠き、四隅に M3 穴を開ける。Pico は KiCad 標準の `Module:RaspberryPi_Pico_Common_THT` をソケットとして使い、USB-A は `USB_A_Molex_67643_Horizontal` を使う。F1/F2 は `Fuse_Bourns_MF-RHT050`、SW6 は `SW_Slide_SPDT_Straight_CK_OS102011MS2Q` のフットプリントで設計しており、発注前に実部品のリードピッチとノブの向きを確認する。
+
+配線は信号 0.2 mm、電源 0.5 mm、クリアランス 0.2 mm とし、ビアは 0.6 mm / ドリル 0.3 mm とした。GND は F.Cu のベタで接続し、右辺の 15 mm と Pico フットプリント内のアンテナ keep-out には銅箔を置かない。ERC は 0 error、DRC は 0 violation / 0 unconnected、schematic parity は 0 である。Gerber とドリルは `hardware/pico_btkm_selector/gerbers/` に出力する。
+
+USB D+/D- は Pico のピン配置の都合で長めの配線になる。22 Ω の直列抵抗を入れてあるが、実機で安定性を確認する。
+
 ### 部品
 
 詳細は [`bom.md`](bom.md) に置く。主要部品を次に示す。

@@ -3,7 +3,7 @@ BOARD := pico_btkm_selector.kicad_pcb
 SCH := pico_btkm_selector.kicad_sch
 NET := pico_btkm_selector.net
 
-.PHONY: all sch pcb route placement erc drc netlist check gerbers render clean
+.PHONY: all sch pcb route placement erc drc netlist check toolchain-check fab-check gerbers render clean
 
 all: check gerbers
 
@@ -30,7 +30,10 @@ drc: route
 	$(KICAD) kicad-cli pcb drc $(BOARD) -o drc.rpt \
 		--severity-error --schematic-parity --exit-code-violations
 
-check: placement drc erc
+toolchain-check:
+	python3 scripts/check_toolchain.py
+
+check: toolchain-check placement drc erc
 
 gerbers: route
 	mkdir -p gerbers
@@ -41,7 +44,11 @@ gerbers: route
 		$(BOARD)
 	$(KICAD) kicad-cli pcb export drill -o gerbers/ --excellon-separate-th $(BOARD)
 	rm -f pico_btkm_selector-gerbers.zip
-	$(KICAD) sh -c 'cd gerbers && zip -q ../pico_btkm_selector-gerbers.zip ./*' 
+	$(KICAD) sh -c 'cd gerbers && zip -q ../pico_btkm_selector-gerbers.zip ./*'
+	python3 scripts/check_fab.py
+
+fab-check:
+	python3 scripts/check_fab.py
 
 render:
 	$(KICAD) kicad-cli pcb render $(BOARD) -o render-top.png \

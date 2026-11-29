@@ -39,7 +39,7 @@
 
 ![基板の下面](hardware/pico_btkm_selector/render-bottom.png)
 
-USB-A の開口方向は公式 STEP モデルで確認しています。
+USB-A の開口方向は KiCad 公式 3D モデルの STEP で確認しています。
 
 ![USB-A の向き](hardware/pico_btkm_selector/render-usb-orientation.png)
 

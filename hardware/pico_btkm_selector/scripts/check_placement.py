@@ -9,6 +9,11 @@ import pcbnew
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import design
 
+POWER_NETS = {"/VBUS_5V", "/VBUS_A", "/VBUS_B", "/+3V3", "/GND"}
+CONNECTOR_REFS = {"J1", "J2"}
+KEEPOUT_X = 85.0
+KEEPOUT_ALLOWED = {"J3", "H1", "H2", "H3", "H4"}
+
 
 def mm(value):
     return pcbnew.ToMM(value)
@@ -33,7 +38,9 @@ def overlaps(a, b, clearance=0.0):
 
 def main():
     root = Path(__file__).resolve().parent.parent
-    board = pcbnew.LoadBoard(str(root / "pico_btkm_selector.kicad_pcb"))
+    board_path = (Path(sys.argv[1]) if len(sys.argv) > 1
+                  else root / "pico_btkm_selector.kicad_pcb")
+    board = pcbnew.LoadBoard(str(board_path))
     boxes = {}
     for footprint in board.GetFootprints():
         boxes[footprint.GetReference()] = bbox_mm(footprint)
@@ -57,6 +64,39 @@ def main():
         if abs(front_y) > 0.05:
             print(f"USB_FLUSH {footprint.GetReference()}: "
                   f"front face at y={front_y:.2f}, expected 0.00")
+            failures += 1
+
+    # The physical board must stay inside the 100 x 100 mm JLCPCB frame.
+    edge_box = board.GetBoardEdgesBoundingBox()
+    edge_w = pcbnew.ToMM(edge_box.GetWidth())
+    edge_h = pcbnew.ToMM(edge_box.GetHeight())
+    if not (99.9 <= edge_w <= 100.2 and 99.9 <= edge_h <= 100.2):
+        print(f"BOARD_SIZE {edge_w:.2f} x {edge_h:.2f}, expected 100 x 100")
+        failures += 1
+
+    # Keep every component except the Pico socket and the corner holes out
+    # of the right-side antenna keep-out.
+    for ref, box in boxes.items():
+        if ref in KEEPOUT_ALLOWED:
+            continue
+        if box[2] > KEEPOUT_X:
+            print(f"ANTENNA_KEEPOUT {ref}: right edge {box[2]:.2f} > {KEEPOUT_X}")
+            failures += 1
+
+    # The fuses must stay in the back half, away from the front controls.
+    for ref in ("F1", "F2"):
+        if ref in boxes and boxes[ref][3] > 70.0:
+            print(f"FUSE_POSITION {ref}: bottom {boxes[ref][3]:.2f} > 70.0")
+            failures += 1
+
+    # Power and ground traces need the 0.5 mm width from the design.
+    for track in board.GetTracks():
+        net_name = track.GetNetname()
+        if net_name not in POWER_NETS or track.Type() == pcbnew.PCB_VIA_T:
+            continue
+        width = pcbnew.ToMM(track.GetWidth())
+        if width < 0.5 - 1e-6:
+            print(f"POWER_WIDTH {net_name}: {width:.2f} mm < 0.50 mm")
             failures += 1
 
     for i, a in enumerate(refs):

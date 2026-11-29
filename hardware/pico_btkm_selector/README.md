@@ -27,7 +27,7 @@ Pico WH をソケットに載せ、下流 USB-A 2 ポートと BLE 4 スロッ�
 | `pico_btkm_selector-schematic.pdf` | 回路図 PDF |
 | `pico_btkm_selector-pcb.pdf` | PCB の PDF |
 | `render-top.png` / `render-bottom.png` | 3D レンダー |
-| `render-usb-orientation.png` | 公式 STEP モデルで USB-A の開口方向を確認したレンダー |
+| `render-usb-orientation.png` | KiCad 公式 3D モデルの STEP で USB-A の開口方向を確認したレンダー |
 | `gerbers/` | JLCPCB に渡す Gerber とドリル |
 | `pico_btkm_selector-gerbers.zip` | 上記の ZIP。BOM や CPL は入れない |
 | `scripts/` | 回路図・PCB・配線の生成スクリプト |
@@ -60,10 +60,10 @@ make placement
 # PCB を生成して配線する
 make route
 
-# ERC、DRC、schematic parity
+# ERC、DRC、schematic parity、基板の不変条件
 make check
 
-# Gerber とドリル、ZIP
+# Gerber とドリル、ZIP（ZIP 内容も検証する）
 make gerbers
 
 # 3D レンダー
@@ -92,7 +92,8 @@ KICAD_SYMBOL_DIR=/usr/share/kicad/symbols make sch
 - 配線後は `ZONE_FILLER` でベタを更新する。
 
 配置を変えたら `make route` からやり直す。`make placement` は
-courtyard の重なりと基板外だけを見るので、配置検討はこちらを先に回す。
+courtyard の重なり、基板外、基板サイズ、USB-A の向きとツライチ、
+アンテナ keep-out、ヒューズ位置、電源配線幅を見る。
 
 ## 部品とフットプリントの注意
 
@@ -101,7 +102,7 @@ courtyard の重なりと基板外だけを見るので、配置検討はこち�
 - USB-A は `Connector_USB:USB_A_Molex_67643_Horizontal` を使う。
   このフットプリントは開口がローカル +Y 側にある。J1/J2 は 180 度回転し、
   開口を基板の奥辺 (y=0) に向け、F.Fab の前面が基板端とツライチになる
-  位置に置く。公式 Molex 67643 の STEP モデルで開口方向を確認済みで、
+  位置に置く。KiCad 公式 3D モデルライブラリの Molex 67643 STEP モデルで開口方向を確認済みで、
   `make placement` が J1/J2 の角度 180 度と前面の y=0 を検査する。
   発注前に Molex 67643-3911 が 4 ピン、右アングル、スルーホールであることを
   確認する。

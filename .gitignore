@@ -14,7 +14,7 @@ compile_commands.json
 *.a
 
 # KiCad の一時ファイル
-.kicad_prl
+*.kicad_prl
 *-backups/
 fp-info-cache
 *.kicad_sch-bak
@@ -24,3 +24,8 @@ fp-info-cache
 .DS_Store
 *~
 *.swp
+
+# Python
+__pycache__/
+*.pyc
+.venv/

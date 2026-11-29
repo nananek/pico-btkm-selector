@@ -1,0 +1,127 @@
+# Pico BTKM Selector 基板
+
+Pico WH をソケットに載せ、下流 USB-A 2 ポートと BLE 4 スロットを切り替える
+100 mm × 100 mm の 2 層基板である。設計の全体は
+[`../../docs/design.md`](../../docs/design.md) を参照する。
+
+## 状態
+
+- 回路図、PCB、配線、GND ベタ、アンテナ keep-out を実装済み。
+- ERC は 0 error、DRC は 0 violation / 0 unconnected、schematic parity は 0。
+- 実機での動作確認はまだない。発注前に部品の実寸とコネクタの向きを確認する。
+- JLCPCB 用の Gerber とドリルを `gerbers/` と
+  `pico_btkm_selector-gerbers.zip` に出力済み。
+
+## ファイル
+
+| パス | 内容 |
+| --- | --- |
+| `pico_btkm_selector.kicad_sch` | 回路図。ラベル接続のフラット回路図 |
+| `pico_btkm_selector.kicad_pcb` | 配線済み PCB |
+| `pico_btkm_selector-schematic.pdf` | 回路図 PDF |
+| `pico_btkm_selector-pcb.pdf` | PCB の PDF |
+| `render-top.png` / `render-bottom.png` | 3D レンダー |
+| `render-usb-orientation.png` | 公式 STEP モデルで USB-A の開口方向を確認したレンダー |
+| `gerbers/` | JLCPCB に渡す Gerber とドリル |
+| `pico_btkm_selector-gerbers.zip` | 上記の ZIP。BOM や CPL は入れない |
+| `scripts/` | 回路図・PCB・配線の生成スクリプト |
+| `Makefile` | 再生成と検証の入り口 |
+
+## 基板の仕様
+
+| 項目 | 値 |
+| --- | --- |
+| 外形 | 100 mm × 100 mm、左辺にケーブル逃げの切り欠き |
+| 層数 | 2 層、1.6 mm、FR-4、HASL（鉛フリー） |
+| 部品 | スルーホールのみ。Pico WH は 2×20 ピンソケット |
+| 取り付け穴 | M3、3.2 mm、四隅 |
+| 配線 | 信号 0.2 mm、電源 0.5 mm、クリアランス 0.2 mm |
+| ビア | 0.6 mm / ドリル 0.3 mm。必要箇所だけ |
+| GND | F.Cu のベタ。アンテナ keep-out と切り欠きを避ける |
+| アンテナ | 右辺 15 mm を銅箔禁止。Pico のフットプリント内 keep-out も併用 |
+
+## 再生成
+
+KiCad 9 の Docker イメージを使う。`scripts/kicad.sh` はリポジトリを
+`/work` にマウントし、`hardware/pico_btkm_selector` を作業ディレクトリにする。
+
+```sh
+cd hardware/pico_btkm_selector
+
+# 配置だけ確認する（配線しない）
+make placement
+
+# PCB を生成して配線する
+make route
+
+# ERC、DRC、schematic parity
+make check
+
+# Gerber とドリル、ZIP
+make gerbers
+
+# 3D レンダー
+make render
+```
+
+回路図を `design.py` から作り直す場合だけ、`kicad-sch-api` を使う。
+
+```sh
+KICAD_SYMBOL_DIR=/usr/share/kicad/symbols make sch
+```
+
+`make sch` は `requirements.txt` の `kicad-sch-api` を `.venv` に入れる。
+回路図は生成済みのものをリポジトリに置いているため、通常の PCB 再生成には
+`kicad-sch-api` は不要である。
+
+## 配線スクリプト
+
+`scripts/route_pcb.py` は 0.25 mm グリッドの A* ルーターである。
+
+- 電源ネットを先に 0.5 mm で引き、信号を 0.2 mm で引く。
+- GND は配線せず、F.Cu のベタで接続する。
+- アンテナ keep-out、基板外形、取り付け穴、Pico のアンテナ keep-out を
+  障害物として扱う。
+- ビアは層を変えるときだけ置く。
+- 配線後は `ZONE_FILLER` でベタを更新する。
+
+配置を変えたら `make route` からやり直す。`make placement` は
+courtyard の重なりと基板外だけを見るので、配置検討はこちらを先に回す。
+
+## 部品とフットプリントの注意
+
+- Pico WH は KiCad 標準の `Module:RaspberryPi_Pico_Common_THT` を使う。
+  ピン番号、USB ケーブル逃げ、アンテナ keep-out が Pico 用になっている。
+- USB-A は `Connector_USB:USB_A_Molex_67643_Horizontal` を使う。
+  このフットプリントは開口がローカル +Y 側にある。J1/J2 は 180 度回転し、
+  開口を基板の奥辺 (y=0) に向け、本体を基板内側に置く。公式 Molex 67643 の
+  STEP モデルで開口方向を確認済みで、`make placement` が J1/J2 の角度を
+  180 度として検査する。発注前に Molex 67643-3911 が 4 ピン、右アングル、
+  スルーホールであることを確認する。
+- F1/F2 は `Fuse:Fuse_Bourns_MF-RHT050` を置いている。BOM の候補は
+  Bourns MF-R050 である。リードピッチ 5.1 mm と本体寸法を実部品で確認する。
+- SW6 は `Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q` を
+  置いている。BOM の候補は SS-12SDP2 である。ノブの向きと取り付け穴を
+  実部品で確認する。
+- タクトスイッチは `SW_PUSH_6mm_H4.3mm`、LED は `LED_D3.0mm` を使う。
+- 電解コンデンサは 5 mm 径、2 mm リードピッチの `CP_Radial_D5.0mm_P2.00mm`。
+- セラミックコンデンサは 5 mm リードピッチの `C_Disc_D5.0mm_W2.5mm_P5.00mm`。
+- 抵抗は 1/4 W の `R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal`。
+
+## 発注
+
+JLCPCB には PCB のみを発注する。PCBA は使わない。
+
+- 2 層、100 mm × 100 mm、1.6 mm、FR-4、HASL（鉛フリー）、緑レジスト、白シルク
+- 最小線幅・間隔 0.2 mm、最小穴 0.3 mm
+- `pico_btkm_selector-gerbers.zip` をアップロードする
+- 外形、ドリル、レジスト、シルクを注文画面でプレビューする
+- アンテナ keep-out に銅箔がないことを確認する
+
+## 既知の制約
+
+- USB D+/D- は Pico のピン配置の都合で長めに配線している。22 Ω の直列抵抗を
+  入れてあるが、実機で安定性を確認する。
+- BLE の 4 台同時接続は CYW43439 の制限を含めて実機で確認する。
+- フットプリントは KiCad 標準の候補であり、実部品のリードピッチ、極性、
+  コネクタの向きは発注前に確認する。

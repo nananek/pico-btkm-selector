@@ -2,7 +2,7 @@
 
 有線の USB キーボードとマウスを、4 台の Bluetooth ホストと 1 台の USB ホストの間で切り替えるガジェットです。Raspberry Pi Pico WH をソケットで載せる自作基板と、そのファームウェアで構成します。
 
-> 状態: ファームウェアを実装済み。実機検証前であり、基板はまだありません。
+> 状態: ファームウェアと基板設計を実装済み。実機検証前です。
 
 ## 特長
 
@@ -28,6 +28,7 @@
 | [`docs/zenaim-hid.md`](docs/zenaim-hid.md) | ZENAIM KEYBOARD の HID 調査 |
 | [`docs/open-questions.md`](docs/open-questions.md) | 決定事項と残りの検討 |
 | [`firmware/`](firmware/README.md) | C11 のファームウェアとホスト側の単体テスト |
+| [`hardware/pico_btkm_selector/`](hardware/pico_btkm_selector/README.md) | KiCad の回路図、PCB、Gerber、配線スクリプト |
 | [`THIRD_PARTY.md`](THIRD_PARTY.md) | 依存ライブラリのライセンス |
 
 ## 使い方 (予定)

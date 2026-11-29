@@ -24,6 +24,8 @@
 | — | 基板 | JLCPCB 2 層、1.6 mm、FR-4、HASL、緑レジスト、白シルク、100×100 mm 正方形 | 5 枚 | [JLCPCB](https://jlcpcb.com/) | PCB のみ。PCBA なし。最小ロット 5 枚 |
 | — | M3 ねじ、ナット | 長さ 8 mm 程度 | 4 組 | マルツの汎用品 | 基板の固定用 |
 
+基板のフットプリントは KiCad 9 の標準ライブラリを使っている。Pico WH は `Module:RaspberryPi_Pico_Common_THT`、USB-A は `Connector_USB:USB_A_Molex_67643_Horizontal` を使う。F1/F2 は `Fuse:Fuse_Bourns_MF-RHT050`、SW6 は `Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q` のフットプリントで設計しており、候補の MF-R050 と SS-12SDP2 を載せる前に、リードピッチ、本体寸法、ノブの向きを実部品で確認する。
+
 ## 調達の方針
 
 主要部品はマルツオンラインの品番を候補にしている。基板は JLCPCB に PCB のみを発注し、部品は手はんだする。マルツの商品ページは在庫切れや販売終了があるため、発注前に在庫を確認する。Pico WH は秋月電子通商の 118086 でもよい。Pico 2 WH は同じソケットに載るが、v1 では使わない。USB-A コネクタは種類が多いため、4 ピンの USB 2.0 メス、右アングル、スルーホールであることを最初に確認する。

@@ -25,7 +25,7 @@ COMPONENTS = [
     {
         "ref": "J3",
         "symbol": "Connector_Generic:Conn_02x20_Odd_Even",
-        "footprint": "Module:RaspberryPi_Pico_Common_THT",
+        "footprint": "PicoBTKM:RaspberryPi_Pico_Common_THT",
         "value": "Pico WH socket",
         "x": 19.3,
         "y": 54.89,
@@ -321,6 +321,10 @@ BUTTONS = [
     ("SW5", "4", 62.0, "BTN_BT4", "C5"),
 ]
 
+# Debounce caps sit under the Pico socket, clear of the button front edge.
+# The row stops before the Pico antenna keep-out at x=59.8.
+CAP_ORIGINS = [24.5, 31.7, 38.9, 46.1, 53.3]
+
 for index, (ref, label, center_x, net, cap_ref) in enumerate(BUTTONS):
     COMPONENTS.append(
         {
@@ -335,14 +339,16 @@ for index, (ref, label, center_x, net, cap_ref) in enumerate(BUTTONS):
             "pins": {"1": net, "2": "GND"},
         }
     )
+    # Put the debounce caps under the Pico socket. The front edge stays clear
+    # so the parts do not sit in front of the buttons.
     COMPONENTS.append(
         {
             "ref": cap_ref,
             "symbol": "Device:C",
             "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
             "value": "100nF",
-            "x": center_x - 2.5,
-            "y": 77.5,
+            "x": CAP_ORIGINS[index],
+            "y": 46.0,
             "rot": 0,
             "schematic": (25 + index * 25, 225),
             "pins": {"1": net, "2": "GND"},

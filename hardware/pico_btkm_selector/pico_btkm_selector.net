@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/work/hardware/pico_btkm_selector/pico_btkm_selector.kicad_sch")
-    (date "2026-11-29T18:03:27+0000")
+    (date "2026-11-29T19:03:36+0000")
     (tool "Eeschema 9.0.9")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -288,9 +288,9 @@
       (tstamps "3eb092df-1710-4f74-9b1c-b5e44f449c84"))
     (comp (ref "J3")
       (value "Pico WH socket")
-      (footprint "Module:RaspberryPi_Pico_Common_THT")
+      (footprint "PicoBTKM:RaspberryPi_Pico_Common_THT")
       (fields
-        (field (name "Footprint") "Module:RaspberryPi_Pico_Common_THT")
+        (field (name "Footprint") "PicoBTKM:RaspberryPi_Pico_Common_THT")
         (field (name "Datasheet"))
         (field (name "Description")))
       (libsource (lib "Connector_Generic") (part "Conn_02x20_Odd_Even") (description "Generic connector, double row, 02x20, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)"))

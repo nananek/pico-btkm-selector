@@ -149,7 +149,7 @@ def add_zone(board, points, layer_set, net=None, keepout=False):
 # out of pads and nearby silk. Values live in the front legend instead.
 REFERENCE_TEXT = {
     "J1": (28.6, 16.7, 0.8),
-    "J2": (58.6, 16.7, 0.8),
+    "J2": (56.0, 16.7, 0.8),
     "J3": (43.0, 42.0, 1.6),
     "J4": (11.0, 5.3, 0.8),
     "SW1": (22.0, 71.5, 0.8),
@@ -157,6 +157,8 @@ REFERENCE_TEXT = {
     "SW3": (42.0, 71.5, 0.8),
     "SW4": (52.0, 71.5, 0.8),
     "SW5": (62.0, 71.5, 0.8),
+    "ESD1": (33.5, 10.5, 0.8),
+    "ESD2": (40.5, 10.5, 0.8),
     "SW6": (12.7, 21.5, 0.8),
     "LED1": (32.0, 66.8, 0.8),
     "LED2": (42.0, 66.8, 0.8),
@@ -282,8 +284,6 @@ def main():
     # Functional labels and orientation marks.
     add_text(board, "KEYBOARD", 22.0, 17.2)
     add_text(board, "MOUSE", 52.0, 17.2)
-    add_text(board, "0.5A", 30.0, 20.5, size=0.8)
-    add_text(board, "0.5A", 60.0, 20.5, size=0.8)
     add_text(board, "UART", 11.0, 18.3, size=0.9)
     add_text(board, "SEQ", 2.5, 25.3, size=0.8)
     add_text(board, "MULTI", 2.5, 26.4, size=0.8)

@@ -91,7 +91,9 @@ def main():
         "C9-C11: + = marked side",
         "C1-C5: under the Pico",
         "SW6: pin 1 = square pad",
+        "ESD1/ESD2: SOT-23-6, pin 1",
         "R/C/SW: non-polar",
+        "SMD: ESD only",
     ]
     for index, line in enumerate(checklist):
         add_text(board, line, 200.0, 18.0 + index * 5.0, 2.8,

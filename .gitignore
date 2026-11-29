@@ -1,0 +1,26 @@
+# ビルド生成物
+build/
+build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+*.uf2
+*.elf
+*.bin
+*.hex
+*.map
+*.o
+*.d
+*.a
+
+# KiCad の一時ファイル
+.kicad_prl
+*-backups/
+fp-info-cache
+*.kicad_sch-bak
+*.kicad_pcb-bak
+
+# エディタと OS
+.DS_Store
+*~
+*.swp

@@ -3,7 +3,7 @@ BOARD := pico_btkm_selector.kicad_pcb
 SCH := pico_btkm_selector.kicad_sch
 NET := pico_btkm_selector.net
 
-.PHONY: all sch pcb route placement silk-check erc drc netlist check toolchain-check qr qr-check fab-check gerbers render clean
+.PHONY: all sch pcb route placement silk-check erc drc netlist check toolchain-check qr qr-check fab-check gerbers render print-layout clean
 
 all: check gerbers
 
@@ -58,6 +58,13 @@ gerbers: route
 
 fab-check:
 	python3 scripts/check_fab.py
+
+print-layout:
+	$(KICAD) python3 scripts/gen_print_layout.py
+	$(KICAD) kicad-cli pcb export pdf $(abspath $(CURDIR)/../../.tmp/print-layout.kicad_pcb) \
+		-o pico_btkm_selector-1to1-a4.pdf \
+		--layers F.Silkscreen,F.Fab,Edge.Cuts,Dwgs.User \
+		--sketch-pads-on-fab-layers --mode-single --black-and-white
 
 render:
 	$(KICAD) kicad-cli pcb render $(BOARD) -o render-top.png \

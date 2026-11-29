@@ -29,6 +29,7 @@ Pico WH をソケットに載せ、下流 USB-A 2 ポートと BLE 4 スロッ�
 | `pico_btkm_selector-pcb.pdf` | PCB の PDF |
 | `render-top.png` / `render-bottom.png` | 3D レンダー |
 | `render-usb-orientation.png` | KiCad 公式 3D モデルの STEP で USB-A の開口方向を確認したレンダー |
+| `pico_btkm_selector-1to1-a4.pdf` | 部品を実物で置いて確認するための A4・1:1 プリント |
 | `gerbers/` | JLCPCB に渡す Gerber とドリル |
 | `pico_btkm_selector-gerbers.zip` | 上記の ZIP。BOM や CPL は入れない |
 | `qr_repo.json` | 裏面 QR の行列。URL とモジュール寸法 |
@@ -100,6 +101,9 @@ make qr
 
 # 3D レンダー
 make render
+
+# 部品確認用の A4・1:1 プリント
+make print-layout
 ```
 
 回路図を `design.py` から作り直す場合だけ、`kicad-sch-api` を使う。
@@ -154,6 +158,16 @@ courtyard の重なり、基板外、基板サイズ、USB-A の向きとツラ�
 - セラミックコンデンサは 5 mm リードピッチの `C_Disc_D5.0mm_W2.5mm_P5.00mm`。
   ボタン用の C1〜C5 は Pico ソケット下の中央 (y=46 mm) に並べる。
 - 抵抗は 1/4 W の `R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal`。
+
+## 実物大プリント
+
+`pico_btkm_selector-1to1-a4.pdf` は A4 横、1:1 の部品確認用プリントである。
+
+- 印刷時は「用紙に合わせる」「ページに合わせて縮小」をオフにし、100%（実際のサイズ）で印刷する。
+- 用紙の下にある 50 mm の目盛りを定規で測り、50 mm あることを確認する。
+- 基板外形は 85 mm × 80 mm。プリントの上に部品を置き、リードピッチ、本体寸法、向きを確認する。
+- J1/J2 の USB-A は開口を上辺へ、J3 のピン 1 は左下、LED の K は左、C9〜C11 の + はマーク側。
+- `make print-layout` で作り直せる。一時ボードを `.tmp` に作るだけで、リポジトリの PCB は変更しない。
 
 ## 発注
 

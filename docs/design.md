@@ -43,7 +43,7 @@ Pico WH をソケットに載せ、下流の USB キーボードとマウスを 
 | NFR-04 | 無線は Pico WH の認証済みアンテナを使い、基板にアンテナの keep-out を設ける。ケースは使わない。 |
 | NFR-05 | モード切り替え 1,000 回、キー入力 10,000 回の試験でキーが押されたままにならない。 |
 | NFR-06 | ファームウェアは C11 で書き、モジュールごとにホスト側の単体テストを持つ。 |
-| NFR-07 | 基板サイズは 100 mm × 100 mm の正方形とし、M3 の取り付け穴を 4 つ持つ。 |
+| NFR-07 | 基板サイズは 85 mm × 80 mm の長方形とし、M3 の取り付け穴を 4 つ持つ。 |
 | NFR-08 | Pico WH の技適を損なわない。RF 回路の改造や外付けアンテナの追加は行わない。 |
 | NFR-09 | 主要部品はマルツオンラインで購入できるものを優先する。在庫切れの場合は同等品で代替する。 |
 
@@ -231,7 +231,7 @@ USB-UART アダプタの TX を Pico の RX (GP1)、RX を Pico の TX (GP0) に
 
 6 mm のタクトスイッチを 5 つ使う。各スイッチは GPIO と GND の間に接続し、RP2040 の内部プルアップを有効にする。スイッチの両端に 100 nF のセラミックコンデンサを置き、ハードウェアでもチャタリングを抑える。ファームウェア側でも 10 ms のデバウンスを行う。
 
-基板の手前側に、左から PASS、1、2、3、4 の順で 1 列に並べる。ピッチは 12 mm を目標とする。PASS ボタンには LED を付けない。
+基板の手前側に、左から USB パススルー、BLE1、BLE2、BLE3、BLE4 の順で 1 列に並べる。ピッチは 10 mm とする。USB パススルーのボタンには LED を付けない。基板シルクでは USB パススルーを USB、BLE スロットを BLE1〜BLE4 と表示する。
 
 ### LED
 
@@ -241,14 +241,14 @@ USB-UART アダプタの TX を Pico の RX (GP1)、RX を Pico の TX (GP0) に
 
 ### 基板レイアウト
 
-基板は JLCPCB に発注する 2 層、1.6 mm、FR-4、HASL（鉛フリー）の PCB を使う。外形は 100 mm × 100 mm の正方形とし、JLCPCB の 100 mm × 100 mm の枠に収める。四隅に M3 の取り付け穴 (3.2 mm) を開ける。ユニバーサル基板は使わない。配線の再現性、アンテナ keep-out、USB の差動配線を PCB で固定するためである。
+基板は JLCPCB に発注する 2 層、1.6 mm、FR-4、HASL（鉛フリー）の PCB を使う。外形は 85 mm × 80 mm の長方形とし、JLCPCB の 100 mm × 100 mm の枠に収める。四隅に M3 の取り付け穴 (3.2 mm) を開ける。ユニバーサル基板は使わない。配線の再現性、アンテナ keep-out、USB の差動配線を PCB で固定するためである。
 
 ```text
         奥 (USB-A ケーブル)
   +----------------------------------+
   |  [SW6][DEBUG]  [USB-A]  [USB-A]  |
   |  [micro-B]     [Pico WH] (アンテナ)|
-  |   [PASS][ 1 ][ 2 ][ 3 ][ 4 ]     |
+  |   [USB][BLE1][BLE2][BLE3][BLE4]  |
   +----------------------------------+
         手前 (操作する側)
 ```
@@ -257,7 +257,7 @@ USB-A は奥の辺に 2 個並べ、ケーブルを奥へ出す。Pico WH は中
 
 アンテナは右辺に来るため、その周囲 15 mm は銅箔と部品を置かない。USB-A の右側のコネクタとケーブルはアンテナから離す。ボタンと LED は手前側にあり、アンテナから離れている。
 
-手前のボタン列から 30 mm 以内には、ボタン、LED、Pico WH 以外の背の高い部品を置かない。ヒューズ、スライドスイッチ、UART 穴は奥側にまとめる。シルクにはボタンの機能 (PASS、1〜4)、USB-A の用途 (KEYBOARD、MOUSE)、LED の番号、ピン 1 の印、ヒューズの定格、スライドスイッチの SEQ/MULTI を印刷する。
+手前のボタン列から 30 mm 以内には、ボタン、LED、Pico WH 以外の背の高い部品を置かない。ヒューズ、スライドスイッチ、UART 穴は奥側にまとめる。シルクにはボタンの機能 (USB、BLE1〜BLE4)、USB-A の用途 (KEYBOARD、MOUSE)、LED の番号、ピン 1 の印、ヒューズの定格、スライドスイッチの SEQ/MULTI を印刷する。
 
 ### JLCPCB の発注設定
 
@@ -266,7 +266,7 @@ JLCPCB には PCB のみを発注し、PCBA は使わない。部品は手はん
 | 項目 | 設定 |
 | --- | --- |
 | 層数 | 2 層 |
-| 外形 | 100 mm × 100 mm |
+| 外形 | 85 mm × 80 mm |
 | 板厚 | 1.6 mm |
 | 材質 | FR-4 |
 | 表面処理 | HASL（鉛フリー） |
@@ -280,7 +280,7 @@ JLCPCB には PCB のみを発注し、PCBA は使わない。部品は手はん
 
 ### 基板の実装
 
-KiCad 9 のプロジェクトを [`../hardware/pico_btkm_selector/`](../hardware/pico_btkm_selector/README.md) に置いた。外形は 100 mm × 100 mm、2 層、1.6 mm で、左辺にケーブル逃げの切り欠き、四隅に M3 穴を開ける。Pico は KiCad 標準の `Module:RaspberryPi_Pico_Common_THT` をソケットとして使い、USB-A は `USB_A_Molex_67643_Horizontal` を使う。F1/F2 は `Fuse_Bourns_MF-RHT050`、SW6 は `SW_Slide_SPDT_Straight_CK_OS102011MS2Q` のフットプリントで設計しており、発注前に実部品のリードピッチとノブの向きを確認する。
+KiCad 9 のプロジェクトを [`../hardware/pico_btkm_selector/`](../hardware/pico_btkm_selector/README.md) に置いた。外形は 85 mm × 80 mm、2 層、1.6 mm で、左辺にケーブル逃げの切り欠き、四隅に M3 穴を開ける。Pico は KiCad 標準の `Module:RaspberryPi_Pico_Common_THT` をソケットとして使い、USB-A は `USB_A_Molex_67643_Horizontal` を使う。F1/F2 は `Fuse_Bourns_MF-RHT050`、SW6 は `SW_Slide_SPDT_Straight_CK_OS102011MS2Q` のフットプリントで設計しており、発注前に実部品のリードピッチとノブの向きを確認する。
 
 配線は信号 0.2 mm、電源 0.5 mm、クリアランス 0.2 mm とし、ビアは 0.6 mm / ドリル 0.3 mm とした。GND は F.Cu のベタで接続し、右辺の 15 mm と Pico フットプリント内のアンテナ keep-out には銅箔を置かない。ERC は 0 error、DRC は 0 violation / 0 unconnected、schematic parity は 0 である。Gerber とドリルは `hardware/pico_btkm_selector/gerbers/` に出力する。
 
@@ -300,7 +300,7 @@ USB D+/D- は Pico のピン配置の都合で長めの配線になる。22 Ω �
 - 22 Ω、15 kΩ、1 kΩ のリード抵抗
 - 100 nF、0.1 µF のセラミックコンデンサ、10 µF と 100 µF の電解コンデンサ
 - 1×4 の 2.54 mm ピンヘッダー (UART 用、任意)
-- JLCPCB に発注する 100 mm × 100 mm の 2 層基板 (PCB のみ、5 枚)
+- JLCPCB に発注する 85 mm × 80 mm の 2 層基板 (PCB のみ、5 枚)
 
 ## ファームウェア設計
 

@@ -21,7 +21,7 @@
 | C1〜C8 | セラミックコンデンサ | 100 nF (0.1 µF)、50 V、リード | 8 | [K104K15X7RF5TH5V](https://www.marutsu.co.jp/pc/i/2574233/) | ボタン 5 つ、スライド 1 つ、下流ポート 2 つ |
 | C9, C10 | 電解コンデンサ | 10 µF、16 V、ラジアル | 2 | [EKMG160ELL100ME11D](https://www.marutsu.co.jp/pc/i/1661168/) | 下流ポートのバルク |
 | C11 | 電解コンデンサ | 100 µF、16 V、ラジアル | 1 | [EKMG160ELL101ME11D](https://www.marutsu.co.jp/pc/i/2282/) | 上流 VBUS のバルク |
-| — | 基板 | JLCPCB 2 層、1.6 mm、FR-4、HASL、緑レジスト、白シルク、約 100×60 mm | 5 枚 | [JLCPCB](https://jlcpcb.com/) | PCB のみ。PCBA なし。最小ロット 5 枚 |
+| — | 基板 | JLCPCB 2 層、1.6 mm、FR-4、HASL、緑レジスト、白シルク、100×100 mm 正方形 | 5 枚 | [JLCPCB](https://jlcpcb.com/) | PCB のみ。PCBA なし。最小ロット 5 枚 |
 | — | M3 ねじ、ナット | 長さ 8 mm 程度 | 4 組 | マルツの汎用品 | 基板の固定用 |
 
 ## 調達の方針
@@ -37,7 +37,7 @@
 | 項目 | 設定 |
 | --- | --- |
 | 層数 | 2 層 |
-| 外形 | 100 mm × 60 mm |
+| 外形 | 100 mm × 100 mm |
 | 板厚 | 1.6 mm |
 | 材質 | FR-4 |
 | 表面処理 | HASL（鉛フリー） |

@@ -58,6 +58,10 @@ static void save_target(void)
 
 static void apply_plan(mode_target_t next, uint32_t actions)
 {
+    if (actions == 0u && next == mode_state.target) {
+        return;
+    }
+
     mode_target_t previous = mode_state.target;
 
     if ((actions & MODE_ACTION_RELEASE) != 0u) {

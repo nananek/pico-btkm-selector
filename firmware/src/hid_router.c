@@ -240,6 +240,13 @@ void hid_router_commit_consumer(hid_router_t *router)
     router->consumer_sent_valid = true;
 }
 
+void hid_router_resend(hid_router_t *router)
+{
+    router->keyboard_revision++;
+    router->last_sent_buttons = 0xFFu;
+    router->consumer_sent_valid = false;
+}
+
 void hid_router_release_all(hid_router_t *router)
 {
     if (router == NULL) {

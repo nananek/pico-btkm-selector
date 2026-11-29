@@ -165,4 +165,18 @@ void test_hid_router(void)
     hid_router_build_consumer(&router, media);
     hid_router_commit_consumer(&router);
     CHECK_EQ_INT(0x00, media[0]);
+
+    /* A transport reconnect resends the current state even without a change. */
+    reset_input(&input);
+    input.keyboard = true;
+    input.keys[0] = 0x04;
+    hid_router_apply(&router, 6, &input);
+    hid_router_build_nkro(&router, report);
+    hid_router_commit_keyboard(&router);
+    CHECK(!hid_router_keyboard_pending(&router));
+    hid_router_resend(&router);
+    CHECK(hid_router_keyboard_pending(&router));
+    hid_router_build_nkro(&router, report);
+    hid_router_commit_keyboard(&router);
+    CHECK_EQ_INT(0x04, report[1]);
 }

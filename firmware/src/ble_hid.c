@@ -21,6 +21,7 @@ typedef struct {
     uint8_t enabled_mask;
     bool can_send_requested;
     bool release_pending;
+    bool need_resend;
     uint8_t release_next;
 } ble_slot_t;
 
@@ -353,6 +354,7 @@ void ble_hid_clear_slot(uint8_t slot_index)
     slots[slot_index].state = SLOT_IDLE;
     slots[slot_index].enabled_mask = 0;
     slots[slot_index].release_pending = false;
+    slots[slot_index].need_resend = false;
     if (pairing_active && pairing_slot == slot_index) {
         pairing_active = false;
         stop_advertising();
@@ -371,6 +373,7 @@ void ble_hid_clear_all(void)
         slots[i].state = SLOT_IDLE;
         slots[i].enabled_mask = 0;
         slots[i].release_pending = false;
+        slots[i].need_resend = false;
     }
     remove_all_le_db_entries();
     if (settings_data != NULL) {
@@ -516,8 +519,14 @@ void ble_hid_poll(hid_router_t *router)
         return;
     }
     ble_slot_t *slot = &slots[index];
-    if (slot->handle != HCI_CON_HANDLE_INVALID && slot_has_pending(slot)) {
-        request_send(slot);
+    if (slot->handle != HCI_CON_HANDLE_INVALID) {
+        if (slot->need_resend && router != NULL) {
+            hid_router_resend(router);
+            slot->need_resend = false;
+        }
+        if (slot_has_pending(slot)) {
+            request_send(slot);
+        }
     }
 }
 
@@ -556,6 +565,7 @@ static void handle_connection_complete(const uint8_t *packet)
     slot->enabled_mask = 0;
     slot->can_send_requested = false;
     slot->release_pending = false;
+    slot->need_resend = true;
 
     if (was_pairing || address_changed) {
         settings_data->slots[index].valid = true;
@@ -592,6 +602,7 @@ static void handle_disconnect(hci_con_handle_t handle)
     slot->enabled_mask = 0;
     slot->can_send_requested = false;
     slot->release_pending = false;
+    slot->need_resend = false;
 
     if (pairing_active && pairing_slot == (uint8_t)index) {
         slot->state = SLOT_PAIRING;

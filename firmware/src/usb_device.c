@@ -18,6 +18,13 @@
 #define USB_VID 0x1209u
 #define USB_PID 0x0001u
 
+static bool force_resend;
+
+void tud_mount_cb(void)
+{
+    force_resend = true;
+}
+
 static const uint8_t keyboard_report_descriptor[] = {
     0x05, 0x01, 0x09, 0x06, 0xA1, 0x01,
     /* Boot keyboard: report ID 1. */
@@ -183,6 +190,11 @@ void usb_device_task(void)
 
 void usb_device_poll(hid_router_t *router)
 {
+    if (force_resend) {
+        hid_router_resend(router);
+        force_resend = false;
+    }
+
     if (tud_hid_n_ready(USB_ITF_KEYBOARD) && hid_router_keyboard_pending(router)) {
         if (tud_hid_n_get_protocol(USB_ITF_KEYBOARD) == HID_PROTOCOL_BOOT) {
             uint8_t boot[HID_ROUTER_BOOT_REPORT_SIZE];

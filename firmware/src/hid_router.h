@@ -66,4 +66,7 @@ void hid_router_commit_consumer(hid_router_t *router);
 /* Clears all pressed keys, buttons, and consumer usages. */
 void hid_router_release_all(hid_router_t *router);
 
+/* Forces the current state to be sent again after a transport reconnects. */
+void hid_router_resend(hid_router_t *router);
+
 #endif

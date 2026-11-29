@@ -11,7 +11,7 @@ import design
 
 POWER_NETS = {"/VBUS_5V", "/VBUS_A", "/VBUS_B", "/+3V3", "/GND"}
 CONNECTOR_REFS = {"J1", "J2"}
-KEEPOUT_X = 85.0
+KEEPOUT_X = 70.0
 KEEPOUT_ALLOWED = {"J3", "H1", "H2", "H3", "H4"}
 
 
@@ -70,8 +70,10 @@ def main():
     edge_box = board.GetBoardEdgesBoundingBox()
     edge_w = pcbnew.ToMM(edge_box.GetWidth())
     edge_h = pcbnew.ToMM(edge_box.GetHeight())
-    if not (99.9 <= edge_w <= 100.2 and 99.9 <= edge_h <= 100.2):
-        print(f"BOARD_SIZE {edge_w:.2f} x {edge_h:.2f}, expected 100 x 100")
+    if not (design.BOARD_WIDTH_MM - 0.1 <= edge_w <= design.BOARD_WIDTH_MM + 0.2 and
+            design.BOARD_HEIGHT_MM - 0.1 <= edge_h <= design.BOARD_HEIGHT_MM + 0.2):
+        print(f"BOARD_SIZE {edge_w:.2f} x {edge_h:.2f}, "
+              f"expected {design.BOARD_WIDTH_MM} x {design.BOARD_HEIGHT_MM}")
         failures += 1
 
     # Keep every component except the Pico socket and the corner holes out

@@ -1,7 +1,7 @@
 # Pico BTKM Selector 基板
 
 Pico WH をソケットに載せ、下流 USB-A 2 ポートと BLE 4 スロットを切り替える
-100 mm × 100 mm の 2 層基板である。設計の全体は
+85 mm × 80 mm の 2 層基板である。設計の全体は
 [`../../docs/design.md`](../../docs/design.md) を参照する。
 
 ## 状態
@@ -30,14 +30,27 @@ Pico WH をソケットに載せ、下流 USB-A 2 ポートと BLE 4 スロッ�
 | `render-usb-orientation.png` | KiCad 公式 3D モデルの STEP で USB-A の開口方向を確認したレンダー |
 | `gerbers/` | JLCPCB に渡す Gerber とドリル |
 | `pico_btkm_selector-gerbers.zip` | 上記の ZIP。BOM や CPL は入れない |
-| `scripts/` | 回路図・PCB・配線の生成スクリプト |
+| `qr_repo.json` | 裏面 QR の行列。URL とモジュール寸法 |
+| `qr-preview.png` / `qr-preview-back.png` | QR の読み取り確認用プレビュー |
+| `scripts/` | 回路図・PCB・配線・QR の生成スクリプト |
 | `Makefile` | 再生成と検証の入り口 |
+
+## シルクと QR
+
+- 手前のボタンは、左端を **USB**（上流 USB ホストへのパススルー）、残りを **BLE1〜BLE4** と表示する。
+- 基板左側に、Pico WH ソケット、抵抗、コンデンサ、ヒューズの値をまとめた小さな表を置く。
+- 裏面にはリポジトリの QR コードを置く。読み取ると
+  `https://github.com/nananek/pico-btkm-selector` が開く。
+- QR は B.SilkS の白シルクで、暗いモジュールを緑のソルダレジストのまま残す。
+  `make render` の下面画像を OpenCV で読み取り、URL が復元できることを確認している。
+- QR の位置と行列は `qr_repo.json` に固定している。URL を変えるときは
+  `scripts/gen_qr.py` を実行してから `make pcb` をやり直す。
 
 ## 基板の仕様
 
 | 項目 | 値 |
 | --- | --- |
-| 外形 | 100 mm × 100 mm、左辺にケーブル逃げの切り欠き |
+| 外形 | 85 mm × 80 mm、左辺にケーブル逃げの切り欠き |
 | 層数 | 2 層、1.6 mm、FR-4、HASL（鉛フリー） |
 | 部品 | スルーホールのみ。Pico WH は 2×20 ピンソケット |
 | 取り付け穴 | M3、3.2 mm、四隅 |
@@ -120,7 +133,7 @@ courtyard の重なり、基板外、基板サイズ、USB-A の向きとツラ�
 
 JLCPCB には PCB のみを発注する。PCBA は使わない。
 
-- 2 層、100 mm × 100 mm、1.6 mm、FR-4、HASL（鉛フリー）、緑レジスト、白シルク
+- 2 層、85 mm × 80 mm、1.6 mm、FR-4、HASL（鉛フリー）、緑レジスト、白シルク
 - 最小線幅・間隔 0.2 mm、最小穴 0.3 mm
 - `pico_btkm_selector-gerbers.zip` をアップロードする
 - 外形、ドリル、レジスト、シルクを注文画面でプレビューする

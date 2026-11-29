@@ -20,20 +20,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import design
 
 GRID_MM = 0.25
-NX = int(design.BOARD_SIZE_MM / GRID_MM) + 1
-NY = NX
+NX = int(design.BOARD_WIDTH_MM / GRID_MM) + 1
+NY = int(design.BOARD_HEIGHT_MM / GRID_MM) + 1
 LAYERS = (pcbnew.F_Cu, pcbnew.B_Cu)
 NCELLS = NX * NY * 2
 
 BOARD_POLYGON = [
     (0.0, 0.0),
-    (100.0, 0.0),
-    (100.0, 100.0),
-    (0.0, 100.0),
-    (0.0, 54.0),
-    (5.0, 54.0),
-    (5.0, 46.0),
-    (0.0, 46.0),
+    (design.BOARD_WIDTH_MM, 0.0),
+    (design.BOARD_WIDTH_MM, design.BOARD_HEIGHT_MM),
+    (0.0, design.BOARD_HEIGHT_MM),
+    (0.0, 50.0),
+    (5.0, 50.0),
+    (5.0, 42.0),
+    (0.0, 42.0),
 ]
 EDGE_CLEARANCE = 0.5
 PAD_HALO = 0.45
@@ -42,8 +42,8 @@ VIA_COST = 1.5
 SIGNAL_OCC = 0.6
 POWER_OCC = 0.8
 VIA_OCC = 0.8
-KEEPOUT_X = 85.0
-MOUNTING_HOLES = [(5.0, 5.0), (95.0, 5.0), (5.0, 95.0), (95.0, 95.0)]
+KEEPOUT_X = 70.0
+MOUNTING_HOLES = [(5.0, 5.0), (80.0, 5.0), (5.0, 75.0), (80.0, 75.0)]
 MOUNTING_RADIUS = 3.2 / 2.0 + PAD_HALO
 
 
@@ -102,8 +102,8 @@ def build_base_blocked():
                 blocked[cell_index(ix, iy, 1)] = 1
                 continue
             # The Pico footprint's own antenna keepout. It is rotated with
-            # the socket to x=75.5..84.7, y=42.8..57.2.
-            if 75.4 <= x <= 84.8 and 42.7 <= y <= 58.0:
+            # the socket to x=60.4..69.4, y=38.9..52.9.
+            if 59.8 <= x <= 70.0 and 37.8 <= y <= 54.5:
                 blocked[cell_index(ix, iy, 0)] = 1
                 blocked[cell_index(ix, iy, 1)] = 1
                 continue
@@ -368,7 +368,15 @@ class Router:
         blocked, owner = self.blocked_for(net_name, pad_halo)
 
         remaining = list(pads)
-        connected = [remaining.pop(0)]
+        # Start at the Pico pin when the net has one. Ending on a passive leaf
+        # avoids having to squeeze back out of a two-pad passive later.
+        start_pad = next(
+            (pad for pad in remaining
+             if pad.GetParentFootprint().GetReference() == "J3"),
+            remaining[0],
+        )
+        remaining.remove(start_pad)
+        connected = [start_pad]
         ok = True
         while remaining:
             best = None
@@ -476,10 +484,14 @@ def main():
     router.build_via_grid()
 
     # Power first with wide keepouts, then signals.
-    power_nets = {"GND", "VBUS_5V", "VBUS_A", "VBUS_B", "+3V3"}
-    order = sorted(router.net_pads,
+    power_nets = {"VBUS_5V", "VBUS_A", "VBUS_B", "+3V3"}
+    order = sorted((name for name in router.net_pads
+                    if logical_net(name) != "GND"),
                    key=lambda name: (0 if logical_net(name) in power_nets else 1,
                                      name))
+    # Route GND last so it fills the remaining channels instead of blocking
+    # the signal start pads.
+    order += [name for name in router.net_pads if logical_net(name) == "GND"]
     failures = 0
     for net_name in order:
         if not router.route(net_name):

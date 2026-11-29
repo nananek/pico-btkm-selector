@@ -52,9 +52,9 @@ fab-check:
 
 render:
 	$(KICAD) kicad-cli pcb render $(BOARD) -o render-top.png \
-		--side top --width 1600 --height 1600 --quality high --floor
+		--side top --width 2000 --height 2000 --quality high --floor
 	$(KICAD) kicad-cli pcb render $(BOARD) -o render-bottom.png \
-		--side bottom --width 1600 --height 1600 --quality high --floor
+		--side bottom --width 2000 --height 2000 --quality high --floor
 
 clean:
 	rm -rf gerbers pico_btkm_selector-gerbers.zip

@@ -15,6 +15,7 @@
 | SW6 | スライドスイッチ | SPDT、ON-ON、基板用、スルーホール | 1 | [SS-12SDP2](https://www.marutsu.co.jp/pc/i/14846/) | SEQ/MULTI の切り替え |
 | LED1〜LED4 | LED | 3 mm、緑、砲弾型、スルーホール | 4 | [Kingbright L-7104GD](https://www.marutsu.co.jp/pc/i/2708202/) | 順方向電圧 2.5 V、25 mcd |
 | F1, F2 | リセッタブルヒューズ | 0.5 A 保持、1 A 動作、60 V、ラジアル | 2 | [Bourns MF-R050](https://www.marutsu.co.jp/pc/i/2575695/) | 高さ 13.7 mm。ZENAIM の 500 mA を連続で引く場合は 0.75 A 保持品を検討する |
+| ESD1, ESD2 | ESD 保護 | USBLC6-2SC6、SOT-23-6、5 V | 2 | [ST USBLC6-2SC6](https://www.st.com/resource/en/datasheet/usblc6-2.pdf) | D+/D- と VBUS をクランプ。SOT-23-6 だけ SMD |
 | R1〜R4 | 抵抗 | 22 Ω、1%、1/4 W、リード | 4 | [KOA MF1/4CC22R0F](https://www.marutsu.co.jp/pc/i/1285/) | USB の直列抵抗 |
 | R5〜R8 | 抵抗 | 15 kΩ、1%、1/4 W、リード | 4 | [KOA MFS1/4CC1502F](https://www.marutsu.co.jp/pc/i/13428/) | USB のプルダウン |
 | R9〜R12 | 抵抗 | 1 kΩ、1%、1/4 W、リード | 4 | [GB-MFR-1/4W-1001*100](https://www.marutsu.co.jp/pc/i/605441/) | 100 本入 |
@@ -24,11 +25,11 @@
 | — | 基板 | JLCPCB 2 層、1.6 mm、FR-4、HASL、緑レジスト、白シルク、85×80 mm 長方形 | 5 枚 | [JLCPCB](https://jlcpcb.com/) | PCB のみ。PCBA なし。最小ロット 5 枚 |
 | — | M3 ねじ、ナット | 長さ 8 mm 程度 | 4 組 | マルツの汎用品 | 基板の固定用 |
 
-基板のフットプリントは KiCad 9 の標準ライブラリと基板ローカルの `footprints/` を使っている。Pico WH は `PicoBTKM:RaspberryPi_Pico_Common_THT`（標準フットプリントの courtyard をピン列だけに変更）、USB-A は `Connector_USB:USB_A_Molex_67643_Horizontal`、SW6 は `Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q` を使う。F1/F2 は BOM の MF-R050 に合わせた 5.1 mm インラインの `PicoBTKM:Fuse_Bourns_MF-R050` を基板ローカルに置いている。KiCad 標準の `Fuse_Bourns_MF-RHT050` はリードが 1.2 mm ずれるため使わない。リセッタブルヒューズは無極性である。候補の MF-R050 と SS-12SDP2 を載せる前に、本体寸法とノブの向きを実部品で確認する。
+基板のフットプリントは KiCad 9 の標準ライブラリと基板ローカルの `footprints/` を使っている。Pico WH は `PicoBTKM:RaspberryPi_Pico_Common_THT`（標準フットプリントの courtyard をピン列だけに変更）、USB-A は `Connector_USB:USB_A_Molex_67643_Horizontal`、SW6 は `Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q` を使う。F1/F2 は BOM の MF-R050 に合わせた 5.1 mm インラインの `PicoBTKM:Fuse_Bourns_MF-R050` を基板ローカルに置いている。ESD1/ESD2 は `PicoBTKM:SOT-23-6_Handsoldering` を使う。標準の SOT-23-6 よりパッドを長くし、courtyard を詰めたローカルコピーである。KiCad 標準の `Fuse_Bourns_MF-RHT050` はリードが 1.2 mm ずれるため使わない。リセッタブルヒューズは無極性である。候補の MF-R050 と SS-12SDP2 を載せる前に、本体寸法とノブの向きを実部品で確認する。
 
 ## 調達の方針
 
-主要部品はマルツオンラインの品番を候補にしている。基板は JLCPCB に PCB のみを発注し、部品は手はんだする。マルツの商品ページは在庫切れや販売終了があるため、発注前に在庫を確認する。Pico WH は秋月電子通商の 118086 でもよい。Pico 2 WH は同じソケットに載るが、v1 では使わない。USB-A コネクタは種類が多いため、4 ピンの USB 2.0 メス、右アングル、スルーホールであることを最初に確認する。
+主要部品はマルツオンラインの品番を候補にしている。基板は JLCPCB に PCB のみを発注し、部品は手はんだする。ESD1/ESD2 の SOT-23-6 だけは SMD なので、ペーストとこて、またはドラッグはんだで実装する。マルツの商品ページは在庫切れや販売終了があるため、発注前に在庫を確認する。Pico WH は秋月電子通商の 118086 でもよい。Pico 2 WH は同じソケットに載るが、v1 では使わない。USB-A コネクタは種類が多いため、4 ピンの USB 2.0 メス、右アングル、スルーホールであることを最初に確認する。
 
 抵抗とセラミックコンデンサもマルツのリード品を候補にしている。22 Ω と 15 kΩ は 1 本単位の 1% 品、1 kΩ は 100 本入を使う。100 nF と 0.1 µF は同じ値なので、C1〜C8 は 1 種類でまとめている。15 kΩ のプルダウンは USB の仕様上 ±5% で足りるが、設計では 1% としている。在庫に合わせて 5% のカーボン抵抗に替えてもよい。
 

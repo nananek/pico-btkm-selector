@@ -168,6 +168,15 @@ def pad_center_cell(pad):
     return ix_of(x), iy_of(y)
 
 
+def pad_layer_indexes(pad):
+    layers = []
+    if pad.IsOnLayer(pcbnew.F_Cu):
+        layers.append(0)
+    if pad.IsOnLayer(pcbnew.B_Cu):
+        layers.append(1)
+    return layers or [0, 1]
+
+
 def nearest_free(candidates, blocked, occ, owner):
     best = None
     for ix, iy, layer in candidates:
@@ -332,6 +341,52 @@ class Router:
         track.SetNet(net)
         self.board.Add(track)
 
+    def stitch_gnd(self):
+        net = self.board.FindNet("/GND")
+        if net is None:
+            return 0
+        owner = self.net_ids.get("/GND")
+        # Layout-specific points that connect the F.Cu/B.Cu plane islands
+        # left by the routed signal traces.
+        candidates = [
+            (8.0, 24.0),
+            (42.5, 8.0),
+            (20.0, 40.0),
+            (10.0, 20.0),
+            (35.0, 20.0),
+            (32.0, 10.0),
+            (31.0, 6.5),
+            (45.0, 40.0),
+            (45.0, 60.0),
+            (19.0, 20.0),
+        ]
+        added = 0
+        for x, y in candidates:
+            target = None
+            for radius in range(0, 10):
+                for dx in range(-radius, radius + 1):
+                    for dy in range(-radius, radius + 1):
+                        ix = ix_of(x + dx * GRID_MM)
+                        iy = iy_of(y + dy * GRID_MM)
+                        idx = iy * NX + ix
+                        if self.base[cell_index(ix, iy, 0)] or \
+                                self.base[cell_index(ix, iy, 1)]:
+                            continue
+                        if self.via_blocked[idx]:
+                            continue
+                        if self.occ[idx] or self.occ[NX * NY + idx]:
+                            continue
+                        target = (ix, iy)
+                        break
+                    if target:
+                        break
+                if target:
+                    break
+            if target:
+                self.add_via(target[0], target[1], net, owner)
+                added += 1
+        return added
+
     def add_via(self, ix, iy, net, owner):
         x = ix * GRID_MM
         y = iy * GRID_MM
@@ -364,7 +419,9 @@ class Router:
             return False
         width = design.NET_WIDTH_MM.get(logical_net(net_name), design.DEFAULT_WIDTH_MM)
         radius = POWER_OCC if width >= 0.5 else SIGNAL_OCC
-        pad_halo = 0.45 if width >= 0.5 else 0.3
+        # 0.3 mm keeps the fine-pitch SOT-23-6 ESD pads reachable from the
+        # outside while the DRC still checks the final clearance.
+        pad_halo = 0.3
         blocked, owner = self.blocked_for(net_name, pad_halo)
 
         remaining = list(pads)
@@ -399,12 +456,14 @@ class Router:
 
             start_ix, start_iy = pad_center_cell(source)
             goal_ix, goal_iy = pad_center_cell(target)
-            start_cells = [(start_ix, start_iy, 0), (start_ix, start_iy, 1)]
-            goal_cells = [(goal_ix, goal_iy, 0), (goal_ix, goal_iy, 1)]
+            start_cells = [(start_ix, start_iy, layer)
+                           for layer in pad_layer_indexes(source)]
+            goal_cells = [(goal_ix, goal_iy, layer)
+                          for layer in pad_layer_indexes(target)]
             for dx in (-1, 0, 1):
                 for dy in (-1, 0, 1):
-                    goal_cells.append((goal_ix + dx, goal_iy + dy, 0))
-                    goal_cells.append((goal_ix + dx, goal_iy + dy, 1))
+                    for layer in pad_layer_indexes(target):
+                        goal_cells.append((goal_ix + dx, goal_iy + dy, layer))
 
             path = find_path(start_cells, goal_cells, blocked, self.via_blocked, self.occ, owner)
             if path is not None:
@@ -485,22 +544,27 @@ def main():
 
     # Power first with wide keepouts, then signals.
     power_nets = {"VBUS_5V", "VBUS_A", "VBUS_B", "+3V3"}
+    priority = {
+        "/USBA_DP", "/USBA_DM", "/USBB_DP", "/USBB_DM",
+        "/USBA_DP_CONN", "/USBA_DM_CONN",
+        "/USBB_DP_CONN", "/USBB_DM_CONN",
+    }
     order = sorted((name for name in router.net_pads
                     if logical_net(name) != "GND"),
                    key=lambda name: (0 if logical_net(name) in power_nets else 1,
+                                     0 if name in priority else 1,
                                      name))
-    # Route GND last so it fills the remaining channels instead of blocking
-    # the signal start pads.
-    order += [name for name in router.net_pads if logical_net(name) == "GND"]
     failures = 0
     for net_name in order:
         if not router.route(net_name):
             failures += 1
 
+    stitched = router.stitch_gnd()
     filler = pcbnew.ZONE_FILLER(board)
     filler.Fill(board.Zones())
     pcbnew.SaveBoard(str(path), board)
-    print(f"routed {len(order) - failures} nets, {failures} failures")
+    print(f"routed {len(order) - failures} nets, {failures} failures, "
+          f"{stitched} GND stitching vias")
     return 0 if failures == 0 else 1
 
 

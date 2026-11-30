@@ -7,9 +7,8 @@ Quantity,Manufacturer Part Number,Description,Reference
 1,OS102011MS2Q,SPDT slide switch,SW6
 4,L-7104GD,3mm green LED,LED1-LED4
 2,MF-R050,0.5A resettable fuse,F1 F2
-4,MF1/4CC22R0F,22 ohm 1/4W 1%,R1-R4
-4,MF1/4CC1502F,15k ohm 1/4W 1%,R5-R8
-4,MF1/4CC1001F,1k ohm 1/4W 1%,R9-R12
+4,CF18JT15K0,15k ohm 1/8W 5%,R5-R8
+4,CF14JT1K00,1k ohm 1/4W 5%,R9-R12
 8,K104K15X7RF5TH5V,0.1uF 50V ceramic capacitor,C1-C8
 2,EKMG160ELL100ME11D,10uF 16V electrolytic capacitor,C9 C10
 1,EKMG160ELL101ME11D,100uF 16V electrolytic capacitor,C11

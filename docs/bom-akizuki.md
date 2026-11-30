@@ -23,7 +23,7 @@ PCB は JLCPCB に発注するので、このリストには含めない。
 | C1〜C8 | セラミックコンデンサ | 0.1 µF、50 V、5 mm ピッチ | 8 | [131603](https://akizukidenshi.com/catalog/g/g131603/) | 本体径 6.5 mm。基板の 5 mm 径フットプリントより大きい。隣接部品との間隔を確認する |
 | C9, C10 | 電解コンデンサ | 10 µF、16 V、ラジアル | 2 | [110590](https://akizukidenshi.com/catalog/g/g110590/) | 径 4 mm、1.5 mm ピッチ。基板の `CP_Radial_D5.0mm_P2.00mm` とはリードピッチが違う。フットプリント変更かリード曲げが必要 |
 | C11 | 電解コンデンサ | 100 µF、16 V、ラジアル | 1 | [110271](https://akizukidenshi.com/catalog/g/g110271/) | 径 5 mm、2 mm ピッチ。基板のフットプリントに合う |
-| ESD1, ESD2 | ESD 保護 | USBLC6-2SC6、SOT-23-6 | 2 | — | 秋月では USBLC6-2SC6 を確認できず。他店で調達する。[DF2B5M5CT](https://akizukidenshi.com/catalog/g/g132048/) は 1 ライン用で、そのままの代替にはならない |
+| ESD1, ESD2 | ESD 保護 | USBLC6-2SC6、SOT-23-6 | 2 | — | 秋月では USBLC6-2SC6 を確認できず。DigiKey 版の [bom-digikey.md](bom-digikey.md) を参照する。[DF2B5M5CT](https://akizukidenshi.com/catalog/g/g132048/) は 1 ライン用で、そのままの代替にはならない |
 | — | M3 プラネジ | 3 mm、8 mm | 4 | [110359](https://akizukidenshi.com/catalog/g/g110359/) | 取り付け穴 3.2 mm 用 |
 | — | M3 六角ナット | 3 mm | 4 | [103584](https://akizukidenshi.com/catalog/g/g103584/) | プラネジと組み合わせる |
 | — | PCB | JLCPCB 2 層、85×80 mm | 5 枚 | — | JLCPCB に発注する |

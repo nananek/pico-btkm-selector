@@ -26,6 +26,7 @@
 | [`docs/decisions.md`](docs/decisions.md) | 設計判断と却下した案 |
 | [`docs/bom.md`](docs/bom.md) | 部品の候補（マルツ中心） |
 | [`docs/bom-akizuki.md`](docs/bom-akizuki.md) | 部品の候補（秋月電子通商） |
+| [`docs/bom-digikey.md`](docs/bom-digikey.md) | 部品の候補（DigiKey、MPN ベース） |
 | [`docs/zenaim-hid.md`](docs/zenaim-hid.md) | ZENAIM KEYBOARD の HID 調査 |
 | [`docs/open-questions.md`](docs/open-questions.md) | 決定事項と残りの検討 |
 | [`firmware/`](firmware/README.md) | C11 のファームウェアとホスト側の単体テスト |

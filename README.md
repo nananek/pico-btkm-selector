@@ -14,7 +14,7 @@
 - 左端のボタン (シルクでは USB) で、下流のキーボードとマウスを上流 USB ホストへパススルーする。
 - デバイスボタンの 5 秒長押しで、そのスロットのペアリング情報を消して再ペアリングする。
 - デバイスボタンごとに LED を 1 つ置く。点灯するのはアクティブなスロットだけ。点灯は接続済み、等間隔の点滅は接続中、2 回点滅の繰り返しはペアリング中を表す。
-- 基板はスルーホール部品だけで組む。Pico WH は基板中央の 2×20 ピンソケットに載せる。
+- 基板はスルーホール部品だけで組む。Pico WH は基板中央の 1×20 ピンソケット 2 本に載せる。
 - 基板は 85 mm × 80 mm の長方形で、JLCPCB に発注する 2 層基板を使う。ユニバーサル基板は使わない。PCB のみ発注し、部品は手はんだする。
 - 下流 USB の VBUS はリセッタブルヒューズで保護する。ヒューズはボタン操作時に手が触れない位置に置く。
 
@@ -24,7 +24,9 @@
 | --- | --- |
 | [`docs/design.md`](docs/design.md) | 要件、アーキテクチャ、ハードウェア、ファームウェア、テスト計画 |
 | [`docs/decisions.md`](docs/decisions.md) | 設計判断と却下した案 |
-| [`docs/bom.md`](docs/bom.md) | 部品の候補 |
+| [`docs/bom.md`](docs/bom.md) | 部品の候補（マルツ中心） |
+| [`docs/bom-akizuki.md`](docs/bom-akizuki.md) | 部品の候補（秋月電子通商） |
+| [`docs/bom-digikey.md`](docs/bom-digikey.md) | 部品の候補（DigiKey、MPN ベース） |
 | [`docs/zenaim-hid.md`](docs/zenaim-hid.md) | ZENAIM KEYBOARD の HID 調査 |
 | [`docs/open-questions.md`](docs/open-questions.md) | 決定事項と残りの検討 |
 | [`firmware/`](firmware/README.md) | C11 のファームウェアとホスト側の単体テスト |
@@ -33,7 +35,7 @@
 
 ## 基板
 
-85 mm × 80 mm、2 層、基本スルーホールの基板です。ESD 保護の USBLC6-2SC6 だけ SOT-23-6 の SMD です。USB-A は基板の奥辺にツライチで置き、Pico WH は中央の 2×20 ソケットに載せます。右辺はアンテナ keep-out です。左端のボタンは USB パススルー、残りは BLE1〜BLE4 です。ボタン用のコンデンサ C1〜C5 は Pico ソケットの下に置き、ボタンの手前を空けています。シルクには全部品の基準記号 (R1、C1、SW1 など) と、極性・向きがある部品の +、A/K、ピン 1 を印刷しています。裏面にはリポジトリの QR コードがあります。
+85 mm × 80 mm、2 層、基本スルーホールの基板です。ESD 保護の USBLC6-2SC6 だけ SOT-23-6 の SMD です。USB-A は基板の奥辺にツライチで置き、Pico WH は中央の 1×20 ソケット 2 本に載せます。右辺はアンテナ keep-out です。左端のボタンは USB パススルー、残りは BLE1〜BLE4 です。ボタン用のコンデンサ C1〜C5 は Pico ソケットの下に置き、ボタンの手前を空けています。シルクには全部品の基準記号 (R1、C1、SW1 など) と、極性・向きがある部品の +、A/K、ピン 1 を印刷しています。裏面にはリポジトリの QR コードがあります。
 
 ![基板の上面](hardware/pico_btkm_selector/render-top.png)
 

@@ -11,6 +11,6 @@ Quantity,Manufacturer Part Number,Description,Reference
 4,CF18JT15K0,15k ohm 1/8W 5%,R5-R8
 4,CF14JT1K00,1k ohm 1/4W 5%,R9-R12
 8,K104K15X7RF5TH5V,0.1uF 50V ceramic capacitor,C1-C8
-2,EKMG160ELL100ME11D,10uF 16V electrolytic capacitor,C9 C10
-1,EKMG160ELL101ME11D,100uF 16V electrolytic capacitor,C11
+2,EKMG160ETD100ME11D,10uF 16V electrolytic capacitor,C9 C10
+1,ECA-1CHG101I,100uF 16V electrolytic capacitor,C11
 2,USBLC6-2SC6,USB ESD protection array SOT-23-6,ESD1 ESD2
